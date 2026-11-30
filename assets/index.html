@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>People and conversations · My Network</title>
+<style>
+:root {color-scheme:light dark;--bg:#f7f6ef;--ink:#1d352d;--line:#a6b5a9;--link:#146052}
+@media(prefers-color-scheme:dark){:root{--bg:#16251f;--ink:#e7ede7;--line:#527366;--link:#9fdbcb}}
+*{box-sizing:border-box}body{max-width:64rem;margin:0 auto;padding:clamp(1rem,4vw,3.5rem);background:var(--bg);color:var(--ink);font:1rem/1.55 "Source Sans 3",system-ui,sans-serif}h1,h2,h3{font-family:"Source Serif 4",Georgia,serif}header{border-bottom:2px solid var(--ink);padding-bottom:1.5rem}h1{font-size:clamp(2.5rem,7vw,5rem);letter-spacing:-.04em;margin:0}h2{font-size:1.65rem}h3{margin:.7rem 0}a{color:var(--link);overflow-wrap:anywhere}label{display:block;font-weight:600}input{display:block;width:min(100%,30rem);font:inherit;padding:.5rem;margin-top:.3rem}article{border-top:1px solid var(--line)}ul{padding-left:1.25rem}li{margin:.45rem 0}main{display:grid;grid-template-columns:3fr 2fr;gap:2rem}@media(max-width:640px){main{display:block}}
+</style></head><body><header><h1>My Network</h1><p>${count}</p><label>Filter people, notes and conversations<input type="search" id="filter"></label></header>
+<main><section><h2>People</h2>${people}</section><section><h2>Conversations</h2><ul id="sources">${conversations}</ul></section></main>
+<script>document.querySelector('#filter').addEventListener('input',function(){const term=this.value.trim().toLowerCase();for(const item of document.querySelectorAll('article,#sources li'))item.hidden=!item.textContent.toLowerCase().includes(term);});</script></body></html>
