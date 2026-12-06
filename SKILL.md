@@ -102,3 +102,11 @@ python3 scripts/serve.py "$HOME/MyNetwork-Pilot"
 ```
 
 This creates a **new** workspace atomically, with the transcript and native tag/reply metadata ready for the viewer. It imports eligible plain-text bodies and reads cached Apple link-preview titles for matching URLs. Rich-text-only messages, reactions and attachments are outside this helper's coverage. Use the broader exporter above for a plaintext archive. Choose the ordinary, romantic or confidential scope before serving personal content.
+
+## Conversation briefs
+
+On a person's All findings view, a reviewed `Professional detail` or `Personal update` row appears under **All professional and personal details**. These rows use the original `person`, `note`, `source` and one-based `line` columns. Set `brief_rank` to 1, 2 or 3 to select a career highlight. Set `observed_on` to the source's ISO date to make a personal update eligible for the brief. The most recent dated update appears with its date. Every detail uses the existing source inspector and visibility rules.
+
+Use the [profile and network review prompts](skills/ideaflow-network-workflow/references/profile-workflows.md) for extracting details, selecting a brief and reviewing its sources.
+
+Additional agent skills cover [network setup](skills/network-knowledge-setup/SKILL.md) and [evidence-backed network review](skills/ideaflow-network-workflow/SKILL.md), including the [curated prompt library](skills/ideaflow-network-workflow/references/prompt-library.md).

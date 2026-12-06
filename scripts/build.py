@@ -22,16 +22,21 @@ def make_demo(root):
         (folder / filename).write_text(content + "\n", encoding="utf-8")
     with (root / "people.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
-        writer.writerow(COLUMNS + ["id","asked_by","asked_of","line","coordination","through","context"])
-        writer.writerows([
+        writer.writerow(COLUMNS + ["id","asked_by","asked_of","line","coordination","through","context","brief_rank","observed_on"])
+        writer.writerows(row + ["", ""] for row in [
             ["Remy Vale", "Offer", "Bring a telescope on Friday", "Messages/Remy Vale.txt","telescope","","","1","","",""],
             ["Sol Reed", "Ask", "Sol asked about meeting at dusk.", "WhatsApp/Park night.txt","dusk","Sol Reed","","1","true","2025-06-01",""],
             ["Remy Vale", "Group conversation", "", "WhatsApp/Park night.txt","park","","","","","",""],
         ])
 
+        writer.writerows([
+            ["Remy Vale", "Professional detail", "Builds exhibits at the fictional Lantern Lab.", "Messages/Remy Vale.txt", "exhibits", "", "", "6", "", "", "", "1", ""],
+            ["Remy Vale", "Personal update", "Started a neighborhood stargazing club.", "Messages/Remy Vale.txt", "stargazing", "", "", "7", "", "", "", "", "2025-06-03"],
+        ])
     transcript = root / "transcripts" / "Messages" / "Remy Vale.txt"
     with transcript.open("a") as f:
         f.write("Remy: Bring the star chart too.\nSol: #to-do #astronomy\nRemy: The north gate is the observing entrance. #fieldnote\nRemy: https://example.org/night-sky\n")
+        f.write("Remy: I build exhibits at Lantern Lab.\nRemy: I started a neighborhood stargazing club today.\n")
     messages = [
         ("r1","Remy Vale","I can bring a telescope to the park on Friday.",None),
         ("r2","Remy Vale","Bring the star chart too.",None),

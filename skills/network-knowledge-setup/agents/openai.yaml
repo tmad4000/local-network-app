@@ -1,0 +1,4 @@
+interface:
+  display_name: "Network Knowledge Setup"
+  short_description: "Replicate a source-backed network workspace"
+  default_prompt: "Use $network-knowledge-setup to build the fictional demo and prepare an authorized history-review pilot."

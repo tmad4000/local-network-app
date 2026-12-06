@@ -9,7 +9,7 @@ from urllib.parse import quote
 from resources import shared_urls
 
 BASE = ("person", "kind", "note", "source")
-EXTRA = {"id", "asked_by", "asked_of", "status", "through", "coordination", "line", "visibility", "context", "assigned_to", "handle"}
+EXTRA = {"brief_rank", "observed_on", "id", "asked_by", "asked_of", "status", "through", "coordination", "line", "visibility", "context", "assigned_to", "handle"}
 STATES = ("Open Gestalt", "In progress", "Done", "Deferred", "Knowledge", "Archived")
 TAG = re.compile(r"(?<![\w/#&=])#([^\W\d_][\w]*(?:-[\w]+)*)")
 BRIEF = re.compile(r"(?:did you find it|are you able to find it|did you get it|are you there|any update|what.s your eta)[?!. ]*", re.I)
@@ -127,9 +127,21 @@ def project(root, view):
         if s not in allowed:
             continue
         pos = int(row["line"]) if row.get("line") else None
+        detail = {}
+        if row["kind"] in ("Professional detail", "Personal update"):
+            if not pos or not 1 <= pos <= len(lines(s)):
+                raise ValueError("Profile details need a valid evidence line.")
+            rank = row.get("brief_rank") or ""
+            if rank and (row["kind"] != "Professional detail" or rank not in ("1", "2", "3")):
+                raise ValueError("A career highlight needs a brief_rank of 1, 2 or 3.")
+            observed = row.get("observed_on") or ""
+            if observed and date.fromisoformat(observed).isoformat() != observed:
+                raise ValueError("Use YYYY-MM-DD for observed_on.")
+            detail = dict(profile_person=row["person"], profile_kind=row["kind"],
+                          brief_rank=int(rank) if rank else None, observed_on=observed)
         id = stable("reviewed",row["id"]) if row.get("id") else stable("row",*(row[k] for k in BASE))
         item = add(id,s,row["note"] or row["kind"],people=sorted(set(filter(None,[row["person"],row.get("asked_by"),row.get("asked_of"),row.get("assigned_to")]))),
-                   kind=row["kind"],status=row.get("status",""),through=row.get("through",""),
+                   **detail, kind=row["kind"],status=row.get("status",""),through=row.get("through",""),
                    coordination=row.get("coordination","").lower()=="true",context=row.get("context",""),
                    asked_by=row.get("asked_by",""),asked_of=row.get("asked_of",""),
                    assigned_to=row.get("assigned_to",""),handle=row.get("handle",""),

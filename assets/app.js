@@ -60,7 +60,41 @@
     const feedback=node('span');feedback.setAttribute('role','status');select.onchange=()=>save(r,select.value,feedback,select);
     meta.append(select,button('View source',()=>source(r),'link'),feedback);article.append(meta);return article;
   }
+  let displayedProfile;
+  function renderBrief(){
+    const host=$('profile-overview');
+    const current=section===sections[0] && !$('search').value.trim() ? person : '';
+    if(displayedProfile===current)return;
+    displayedProfile=current;
+    host.replaceChildren();host.hidden=true;
+    if(!current)return;
+    const records=data.items.filter(row=>row.profile_person===current);
+    if(!records.length)return;
+    function fact(row){
+      const line=node('li');
+      line.append(node('span',row.title));
+      if(row.observed_on)line.append(node('small','Reported '+row.observed_on));
+      line.append(button('View source',()=>source(row),'link'));
+      return line;
+    }
+    const career=records.filter(row=>row.brief_rank).sort((a,b)=>a.brief_rank-b.brief_rank||a.id.localeCompare(b.id)).slice(0,3);
+    const personal=records.filter(row=>row.profile_kind==='Personal update'&&row.observed_on).sort((a,b)=>b.observed_on.localeCompare(a.observed_on)||a.id.localeCompare(b.id))[0];
+    if(career.length||personal){
+      host.append(node('h2','Conversation brief'));
+      for(const [label,rows] of [['Career highlights',career],['Personal',personal?[personal]:[]]]){
+        if(!rows.length)continue;
+        const list=node('ul');
+        for(const row of rows)list.append(fact(row));
+        host.append(node('h3',label),list);
+      }
+    }
+    const details=node('details'),all=node('ul');
+    details.append(node('summary','All professional and personal details'));
+    for(const row of records)all.append(fact(row));
+    details.append(all);host.append(details);host.hidden=false;
+  }
   function render(){
+    renderBrief();
     const names=[...new Set(data.items.flatMap(r=>r.people))].sort((a,b)=>a.localeCompare(b));
     $('people').replaceChildren();for(const n of ['',...names]){const b=button(n||'Everyone',()=>go(n,sections[0]));b.setAttribute('aria-current',String(n===person));$('people').append(b);}
     $('title').textContent=person||'All findings';document.title=[person,section,'My Network'].filter(Boolean).join(' · ');

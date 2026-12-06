@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ideaflow Network Workflow"
+  short_description: "Model and integrate source-backed network knowledge"
+  default_prompt: "Use $ideaflow-network-workflow to improve the people graph, review evidence, and prepare provisional Ideaflow feedback."

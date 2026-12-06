@@ -19,6 +19,18 @@ class Starter(unittest.TestCase):
         self.root=Path(self.tmp.name)/'demo'
         make_demo(self.root)
 
+    def test_sourced_professional_and_personal_details(self):
+        records = project(self.root, "ordinary")["items"]
+        details = [row for row in records if row.get("profile_person") == "Remy Vale"]
+        self.assertEqual(len(details), 2)
+        career = next(row for row in details if row["brief_rank"])
+        self.assertEqual(career["brief_rank"], 1)
+        self.assertTrue(any(e["cited"] and "Lantern Lab" in e["text"] for e in career["evidence"]))
+        update = next(row for row in details if row["observed_on"])
+        self.assertEqual(update["observed_on"], "2025-06-03")
+        (self.root / "visibility.json").write_text(json.dumps({"people": {"Remy Vale": "confidential"}}))
+        self.assertFalse(any(row.get("profile_person") for row in project(self.root, "ordinary")["items"]))
+
     def test_tags_status_and_rebuild(self):
         first=project(self.root,'ordinary')
         task,=[r for r in first['items'] if r['status']=='Open Gestalt']
