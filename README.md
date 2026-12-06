@@ -1,21 +1,24 @@
 # Local Network App
 
-Build a personal network app on your own computer. Search people and notes, then open the conversation behind an ask, offer, or introduction. The starter includes a fictional demo and a skill for adding your own Apple Messages history or exported WhatsApp chats.
+A private, offline starter for turning conversations into source-linked profiles, asks, open Gestalts and knowledge. Python 3.8+ and a browser are enough. The demo uses fictional people and works without accounts or API keys.
 
-## Start with a coding agent
+## Set it up with a friend
 
-[Download the ZIP](https://github.com/tmad4000/local-network-app/archive/refs/heads/main.zip), unzip it, and open the folder in Codex or Claude Code. Paste this prompt:
+[Download the starter ZIP](https://github.com/tmad4000/local-network-app/archive/refs/heads/main.zip), extract it, and open that folder in Codex or Claude Code. Use this prompt:
 
-> Read SKILL.md and build my local network app. Show me the fictional demo first, then help me add my iMessage history.
+> Read SKILL.md and show me the fictional My Network demo. Open Remy's profile, find the star-chart to-do, and show me the message that tagged it. Then help me choose which of my conversations to import.
 
-## Run the demo yourself
-
-From the unzipped folder, run this with Python 3.8 or newer:
+Or run this from the extracted folder:
 
 ```sh
 python3 scripts/build.py --demo "$HOME/MyNetwork-Demo"
+python3 scripts/serve.py "$HOME/MyNetwork-Demo"
 ```
 
-Open `MyNetwork-Demo/index.html` in your home folder. Search for **telescope** and follow the Messages link to see who made the offer. The demo runs offline using Python's standard library and a browser.
+Open the local URL printed by the second command. Search for **telescope** or **#to-do**, follow **View source**, and try changing the star-chart entry to **Done**. The server saves decisions on this computer. You can also open the generated `index.html` directly for a fully offline, browser-local version.
 
-To use your own history, follow the [export and import guide](SKILL.md). A live Messages export runs on the Mac where the messages are stored. Keep the generated workspace, including its transcripts and notes, in a private folder outside the repository.
+## Your data
+
+The [skill and import guide](SKILL.md) covers Apple Messages exports, WhatsApp text chats, reviewed people/asks, source privacy labels, and native hashtag replies. Build from an existing workspace with `python3 scripts/build.py /path/to/workspace`. Keep transcripts, generated pages and the status database outside the starter repository.
+
+The public starter is independently runnable. It includes a collapsible directory, directional asks, knowledge and Gestalt views, independent history filters, explicit tags and inline source context. Imports come from files you choose. This distribution has no hosted CRM sync or background message capture.

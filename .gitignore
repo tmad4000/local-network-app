@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+transcripts/
+people.csv
+messages.jsonl
+visibility.json
+.network-id
+entry-status.sqlite*
+/index.html
+/dating.html
+/all.html

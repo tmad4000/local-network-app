@@ -1,12 +1,12 @@
 """Build an offline people and conversation index using only the standard library."""
 import argparse
 import csv
-import html
+import json
 import os
 from pathlib import Path
 import tempfile
 from string import Template
-from urllib.parse import quote
+from entries import project
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "index.html"
 COLUMNS = ["person", "kind", "note", "source"]
@@ -22,70 +22,58 @@ def make_demo(root):
         (folder / filename).write_text(content + "\n", encoding="utf-8")
     with (root / "people.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
-        writer.writerow(COLUMNS)
+        writer.writerow(COLUMNS + ["id","asked_by","asked_of","line","coordination","through","context"])
         writer.writerows([
-            ["Remy Vale", "Offer", "Bring a telescope on Friday", "Messages/Remy Vale.txt"],
-            ["Sol Reed", "Ask", "Meet at dusk?", "WhatsApp/Park night.txt"],
-            ["Remy Vale", "Group conversation", "", "WhatsApp/Park night.txt"],
+            ["Remy Vale", "Offer", "Bring a telescope on Friday", "Messages/Remy Vale.txt","telescope","","","1","","",""],
+            ["Sol Reed", "Ask", "Sol asked about meeting at dusk.", "WhatsApp/Park night.txt","dusk","Sol Reed","","1","true","2025-06-01",""],
+            ["Remy Vale", "Group conversation", "", "WhatsApp/Park night.txt","park","","","","","",""],
         ])
 
-def build(root):
-    archive = root / "transcripts"
-    if not archive.is_dir() or archive.is_symlink():
-        raise ValueError("Expected a local transcripts directory.")
-    sources = {}
-    for channel in sorted(archive.iterdir()):
-        if channel.is_symlink() or not channel.is_dir():
-            continue
-        for path in sorted(channel.glob("*.txt")):
-            if not path.is_symlink() and path.is_file() and path.stat().st_size:
-                sources[path.relative_to(archive).as_posix()] = path
-    def link(key):
-        url = "./transcripts/" + quote(key)
-        return f'<a href="{url}">{html.escape(key)}</a>'
+    transcript = root / "transcripts" / "Messages" / "Remy Vale.txt"
+    with transcript.open("a") as f:
+        f.write("Remy: Bring the star chart too.\nSol: #to-do #astronomy\nRemy: The north gate is the observing entrance. #fieldnote\n")
+    messages = [
+        ("r1","Remy Vale","I can bring a telescope to the park on Friday.",None),
+        ("r2","Remy Vale","Bring the star chart too.",None),
+        ("s1","Sol Reed","#to-do #astronomy","r2"),
+        ("r3","Remy Vale","The north gate is the observing entrance. #fieldnote",None),
+    ]
+    with (root/"messages.jsonl").open("w") as f:
+        for i,(mid,author,text,parent) in enumerate(messages,1):
+            f.write(json.dumps(dict(source="Messages/Remy Vale.txt",id=mid,author=author,text=text,line=i,reply_to=parent))+"\n")
 
-    people = {}
-    catalog = root / "people.csv"
-    if catalog.exists():
-        with catalog.open(newline="", encoding="utf-8-sig") as stream:
-            reader = csv.DictReader(stream)
-            if reader.fieldnames != COLUMNS:
-                raise ValueError("people.csv needs the header " + ",".join(COLUMNS))
-            for row in reader:
-                if None in row or any(row[k] is None for k in COLUMNS):
-                    raise ValueError(f"Expected four CSV fields on line {reader.line_num}.")
-                name, kind, note, source = (row[k] for k in COLUMNS)
-                if not name or source not in sources:
-                    raise ValueError(f"Check person and transcript reference on CSV line {reader.line_num}.")
-                details = " · ".join(html.escape(v) for v in [kind, note] if v)
-                people.setdefault(name, []).append(f"<li>{details} {link(source)}</li>")
-
-    cards = []
-    for name in sorted(people, key=str.casefold):
-        items = "".join(people[name])
-        cards.append(f"<article><h3>{html.escape(name)}</h3><ul>{items}</ul></article>")
-    conversations = "".join(f"<li>{link(key)}</li>" for key in sources)
-    template = TEMPLATE.read_text(encoding="utf-8")
-    # Single pass keeps placeholder-like text in user input literal.
-    page = Template(template).substitute(
-        people="".join(cards) or "<p>No reviewed people yet.</p>",
-        conversations=conversations or "<li>No text transcripts yet.</li>",
-        count=f"{len(people)} people · {len(sources)} transcripts",
-    )
-    with tempfile.NamedTemporaryFile(mode="w", dir=root, encoding="utf-8", delete=False) as tmp:
+def build(root, view="ordinary"):
+    data = project(root, view)
+    # Keep this installation's browser preferences stable across rebuilds.
+    identity = root / ".network-id"
+    if not identity.exists():
+        import uuid
+        try:
+            with identity.open("x") as f:
+                f.write(uuid.uuid4().hex)
+        except FileExistsError:
+            pass
+    data["workspace"] = identity.read_text().strip()
+    assets = TEMPLATE.parent
+    payload = json.dumps(data, ensure_ascii=True).replace("<", r"\u003c")
+    page = Template(TEMPLATE.read_text(encoding="utf-8")).substitute(
+        data=payload, styles=(assets/"styles.css").read_text(), script=(assets/"app.js").read_text())
+    filename = "index.html" if view == "ordinary" else view + ".html"
+    with tempfile.NamedTemporaryFile(mode="w", dir=root, encoding="utf-8",delete=False) as tmp:
         tmp.write(page)
-    os.replace(tmp.name, root / "index.html")
-    print(f"Built index.html with {len(people)} people and {len(sources)} transcripts.")
+    os.replace(tmp.name, root / filename)
+    print(f"Built {filename}: {len(data['items'])} entries and {len(data['sources'])} conversations.")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workspace", type=Path)
     parser.add_argument("--demo", action="store_true", help="Create fictional data in a new directory")
+    parser.add_argument("--view", choices=("ordinary","dating","all"), default="ordinary")
     args = parser.parse_args()
     os.umask(0o077)
     try:
         if args.demo:
             make_demo(args.workspace)
-        build(args.workspace)
+        build(args.workspace,args.view)
     except (ValueError, OSError, csv.Error) as error:
         parser.exit(1, f"{error}\n")
