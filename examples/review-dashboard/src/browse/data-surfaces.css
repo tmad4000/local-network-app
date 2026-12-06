@@ -1,0 +1,84 @@
+/* Each collection has one reading surface. Inner rows share its background. */
+.table-scroll,
+main > table,
+main > .stages,
+main.sample-directory > section,
+.page-map .index-groups > section,
+.profile-index .profile-reading > section {
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+}
+.table-scroll { min-width: 0; }
+.table-scroll caption { padding: 9px 12px; color: var(--ui-secondary); }
+.table-scroll :is(th,td):first-child { padding-inline-start: 12px; }
+.people-table td:first-child { background-color: var(--ui-surface); }
+#collection-detail { min-width: 0; }
+#collection-detail .table-scroll {
+  border-inline: 0;
+  border-radius: 0;
+}
+#source-catalog .table-scroll { margin-block-start: 8px; }
+main > table { border-collapse: separate; border-spacing: 0; }
+main > table :is(th,td) { padding: 8px 12px; }
+main > table caption { text-align: start; padding-block: 8px; }
+main > .stages,
+main.sample-directory > section,
+.page-map .index-groups > section,
+.profile-index .profile-reading > section { padding: clamp(12px,2vw,20px); }
+main.sample-directory > section { overflow-x: auto; }
+#requests-rows {
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+}
+#requests-rows .card {
+  margin: 0; padding: 16px clamp(14px,2vw,24px);
+  background: transparent; border: 0; border-radius: 0;
+  overflow-wrap: anywhere;
+}
+#requests-rows .card + .card,
+#requests-rows .request-group:not(:first-child) { border-top: 1px solid var(--ui-border); }
+#requests-rows .request-group {
+  margin: 0; padding: 12px clamp(14px,2vw,24px);
+  background: var(--ui-bg); border-bottom: 1px solid var(--ui-border);
+  font-size: 15px; font-weight: 550;
+}
+#requests-rows .card h2 {
+  font-size: 17px; font-weight: 550; line-height: 1.4;
+  max-width: 70ch; margin: 0 0 5px;
+}
+#requests-rows .card p { max-width: 72ch; margin: 6px 0; }
+#requests-rows .card > small { display: block; color: var(--ui-secondary); }
+#requests-rows .request-parties { margin: 5px 0; gap: 3px 6px; }
+#requests-rows .request-parties strong { font-size: 14px; font-weight: 500; }
+#requests-rows .request-party-label { font-size: 13px; color: var(--ui-secondary); }
+#requests-rows .request-status {
+  font-size: 12px; font-weight: 500; color: var(--ui-secondary);
+  border: 0; border-radius: 0; padding: 0;
+}
+#requests-rows .task-status-row { margin: 0 0 6px; }
+#requests-rows details { margin: 8px 0 4px; font-size: 13px; }
+#requests-rows details summary { cursor: pointer; }
+#requests-rows .card > a { font-size: 13px; }
+main .request-views { gap: 4px 12px; }
+main .request-views button {
+  padding: 4px 2px; border: 0; border-bottom: 2px solid transparent;
+  border-radius: 0; box-shadow: none; background: transparent; color: var(--ui-secondary);
+}
+main .request-views button[aria-pressed="true"] {
+  color: var(--ui-text); background: transparent; box-shadow: none;
+  border-bottom-color: var(--ui-accent);
+}
+@media (pointer: coarse) {
+  main .request-views button, #requests-rows summary { min-height: 44px; }
+}
+.request-primary { margin-bottom: 6px; }
+.request-primary label:first-child { max-width: 34rem; }
+#request-filter-options { margin-block: 4px 12px; }
+#request-filter-options summary { width: fit-content; cursor: pointer; font-size: 13px; color: var(--ui-secondary); }
+#request-filter-options .browse-controls { margin: 6px 0; }
+@media (max-width: 650px) {
+  .request-primary label:first-child { min-width: 0; }
+  #request-filter-options summary { padding-block: 7px; }
+}

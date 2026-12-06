@@ -9,7 +9,7 @@ from urllib.parse import quote
 from resources import shared_urls
 
 BASE = ("person", "kind", "note", "source")
-EXTRA = {"brief_rank", "observed_on", "id", "asked_by", "asked_of", "status", "through", "coordination", "line", "visibility", "context", "assigned_to", "handle"}
+EXTRA = {"window_start", "importance", "minutes", "brief_rank", "observed_on", "id", "asked_by", "asked_of", "status", "through", "coordination", "line", "visibility", "context", "assigned_to", "handle"}
 STATES = ("Open Gestalt", "In progress", "Done", "Deferred", "Knowledge", "Archived")
 TAG = re.compile(r"(?<![\w/#&=])#([^\W\d_][\w]*(?:-[\w]+)*)")
 BRIEF = re.compile(r"(?:did you find it|are you able to find it|did you get it|are you there|any update|what.s your eta)[?!. ]*", re.I)
@@ -128,7 +128,7 @@ def project(root, view):
             continue
         pos = int(row["line"]) if row.get("line") else None
         detail = {}
-        if row["kind"] in ("Professional detail", "Personal update"):
+        if row["kind"] in ("Professional detail", "Personal update", "How you met", "Introduced by", "Early connection", "Professional base", "Lives in", "Grew up in", "Introductions they made"):
             if not pos or not 1 <= pos <= len(lines(s)):
                 raise ValueError("Profile details need a valid evidence line.")
             rank = row.get("brief_rank") or ""
@@ -139,6 +139,18 @@ def project(root, view):
                 raise ValueError("Use YYYY-MM-DD for observed_on.")
             detail = dict(profile_person=row["person"], profile_kind=row["kind"],
                           brief_rank=int(rank) if rank else None, observed_on=observed)
+        if row["kind"] == "Catch-up":
+            if not pos or not 1 <= pos <= len(lines(s)):
+                raise ValueError("Catch-ups need a valid evidence line.")
+            start = row.get("window_start") or ""
+            end = row.get("through") or ""
+            if start and (date.fromisoformat(start).isoformat() != start or not end or end < start):
+                raise ValueError("A review window needs ordered start and end dates.")
+            importance = row.get("importance") or "2"
+            minutes = row.get("minutes") or "15"
+            if importance not in ("1","2","3") or minutes not in ("5","10","15","30","60"):
+                raise ValueError("Choose a supported importance and time estimate.")
+            detail = dict(window_start=start, importance=int(importance), minutes=int(minutes))
         id = stable("reviewed",row["id"]) if row.get("id") else stable("row",*(row[k] for k in BASE))
         item = add(id,s,row["note"] or row["kind"],people=sorted(set(filter(None,[row["person"],row.get("asked_by"),row.get("asked_of"),row.get("assigned_to")]))),
                    **detail, kind=row["kind"],status=row.get("status",""),through=row.get("through",""),

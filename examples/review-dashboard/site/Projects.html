@@ -1,0 +1,514 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Projects &amp; ideas · My Network demo</title><style>:root{color-scheme:light dark;--ui-bg:#fbfaf6;--ui-text:#26352d;--ui-secondary:#53635a;--ui-surface:white;--ui-border:#ccd7ce;--ui-accent:#245e44}@media(prefers-color-scheme:dark){:root{--ui-bg:#161b18;--ui-text:#e5ebe6;--ui-secondary:#a9b8ad;--ui-surface:#222a25;--ui-border:#445249;--ui-accent:#a8d4b5}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,sans-serif;background:var(--ui-bg);color:var(--ui-text)}
+header,main,footer{max-width:1150px;margin:auto;padding:20px 24px}header{padding-bottom:0}h1{margin:0 0 8px}h2{font-size:22px;margin:0 0 8px}p{margin:8px 0}.muted,footer{color:var(--ui-secondary);font-size:13px}
+a{color:var(--ui-accent);text-underline-offset:3px}.browse-nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;border-bottom:1px solid var(--ui-border);padding-bottom:12px}.browse-nav a{font-size:14px;text-decoration:none}.browse-nav a[aria-current]{color:var(--ui-text);border-bottom:1px solid var(--ui-accent)}
+.browse-controls{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:16px 0}.browse-controls label{display:grid;gap:4px;min-width:160px;font-size:12px;color:var(--ui-secondary)}.browse-controls label:first-child{flex:1;min-width:230px}input,select,button{font:inherit;border:1px solid var(--ui-border);border-radius:5px;background:var(--ui-surface);color:var(--ui-text);padding:7px 9px}input{width:100%;min-width:0}.browse-controls button{padding:7px 10px;font-size:13px;cursor:pointer}
+[hidden]{display:none!important}.table-scroll{overflow-x:auto;border-block:1px solid var(--ui-border)}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}th,td{padding:10px 12px;border-bottom:1px solid var(--ui-border);vertical-align:top}th{font-size:12px;color:var(--ui-secondary);font-weight:500;background:var(--ui-surface)}th:first-child,td:first-child{padding-left:4px}tbody tr:last-child td{border-bottom:0}td small{display:block;color:var(--ui-secondary);font-size:12px;margin-top:3px}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}caption{text-align:left;font-size:13px;color:var(--ui-secondary);padding:8px 0}
+.person-detail{border:1px solid var(--ui-border);border-radius:8px;background:var(--ui-surface);padding:20px;margin:16px 0}.person-detail:focus{outline:none}.detail-links{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 0}.facts{display:flex;gap:20px;flex-wrap:wrap;margin:12px 0}.facts div{min-width:110px}.facts dt{font-size:12px;color:var(--ui-secondary)}.facts dd{margin:2px 0;font-variant-numeric:tabular-nums}.identity{font:12px/1.5 ui-monospace,monospace;color:var(--ui-secondary)}.section-heading{margin-top:28px}.scope-note{max-width:85ch}.empty{padding:20px 0;color:var(--ui-secondary)}.back-link{display:inline-block;margin-bottom:12px}details{font-size:13px;margin:12px 0}summary{cursor:pointer}footer{border-top:1px solid var(--ui-border);margin-top:20px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
+@media(max-width:650px){header,main,footer{padding:16px}.browse-controls{gap:10px}.browse-controls label{min-width:130px;flex:1}.browse-controls label:first-child{flex-basis:100%}.optional-column{display:none}td,th{padding:9px 8px}.person-detail{padding:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.goal-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0}.goal-tools button{font-size:13px;cursor:pointer}.goal-tools p{flex-basis:100%;margin:0}.goal-jumps{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0;font-size:13px}.goals-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.goal-card{min-width:0;border:1px solid var(--ui-border);background:var(--ui-surface);border-radius:8px;padding:18px;scroll-margin-top:90px}.goal-card h2{font-size:20px}.goal-outcome{font-size:14px}.goal-evidence{border-block:1px solid var(--ui-border);padding:10px 0;margin:14px 0;font-size:14px}.goal-evidence h3{font-size:12px;color:var(--ui-secondary);margin:0;font-weight:500}.goal-evidence .detail-links{gap:6px 14px;margin-top:8px;font-size:13px}.goal-next{font-size:14px}.goal-controls{display:grid;grid-template-columns:1fr;gap:9px;margin-top:14px}.goal-controls label{display:grid;gap:4px;font-size:12px;color:var(--ui-secondary)}.goal-controls select,.goal-controls textarea{font-size:14px;line-height:1.4}.goal-controls textarea{font-family:inherit;resize:vertical;border:1px solid var(--ui-border);border-radius:5px;padding:7px 9px;width:100%;color:var(--ui-text);background:var(--ui-surface)}.goal-controls button{justify-self:start;cursor:pointer;font-size:13px}.goal-explanation{border-top:1px solid var(--ui-border);padding-top:14px;margin:24px 0 0;max-width:85ch}.goal-explanation h2{font-size:18px}
+@media(max-width:800px){.goals-grid{grid-template-columns:1fr}.goal-card{scroll-margin-top:12px}}
+</style><style id="data-reading-surfaces">/* Each collection has one reading surface. Inner rows share its background. */
+.table-scroll,
+main > table,
+main > .stages,
+main.sample-directory > section,
+.page-map .index-groups > section,
+.profile-index .profile-reading > section {
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+}
+.table-scroll { min-width: 0; }
+.table-scroll caption { padding: 9px 12px; color: var(--ui-secondary); }
+.table-scroll :is(th,td):first-child { padding-inline-start: 12px; }
+.people-table td:first-child { background-color: var(--ui-surface); }
+#collection-detail { min-width: 0; }
+#collection-detail .table-scroll {
+  border-inline: 0;
+  border-radius: 0;
+}
+#source-catalog .table-scroll { margin-block-start: 8px; }
+main > table { border-collapse: separate; border-spacing: 0; }
+main > table :is(th,td) { padding: 8px 12px; }
+main > table caption { text-align: start; padding-block: 8px; }
+main > .stages,
+main.sample-directory > section,
+.page-map .index-groups > section,
+.profile-index .profile-reading > section { padding: clamp(12px,2vw,20px); }
+main.sample-directory > section { overflow-x: auto; }
+#requests-rows {
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+}
+#requests-rows .card {
+  margin: 0; padding: 16px clamp(14px,2vw,24px);
+  background: transparent; border: 0; border-radius: 0;
+  overflow-wrap: anywhere;
+}
+#requests-rows .card + .card,
+#requests-rows .request-group:not(:first-child) { border-top: 1px solid var(--ui-border); }
+#requests-rows .request-group {
+  margin: 0; padding: 12px clamp(14px,2vw,24px);
+  background: var(--ui-bg); border-bottom: 1px solid var(--ui-border);
+  font-size: 15px; font-weight: 550;
+}
+#requests-rows .card h2 {
+  font-size: 17px; font-weight: 550; line-height: 1.4;
+  max-width: 70ch; margin: 0 0 5px;
+}
+#requests-rows .card p { max-width: 72ch; margin: 6px 0; }
+#requests-rows .card > small { display: block; color: var(--ui-secondary); }
+#requests-rows .request-parties { margin: 5px 0; gap: 3px 6px; }
+#requests-rows .request-parties strong { font-size: 14px; font-weight: 500; }
+#requests-rows .request-party-label { font-size: 13px; color: var(--ui-secondary); }
+#requests-rows .request-status {
+  font-size: 12px; font-weight: 500; color: var(--ui-secondary);
+  border: 0; border-radius: 0; padding: 0;
+}
+#requests-rows .task-status-row { margin: 0 0 6px; }
+#requests-rows details { margin: 8px 0 4px; font-size: 13px; }
+#requests-rows details summary { cursor: pointer; }
+#requests-rows .card > a { font-size: 13px; }
+main .request-views { gap: 4px 12px; }
+main .request-views button {
+  padding: 4px 2px; border: 0; border-bottom: 2px solid transparent;
+  border-radius: 0; box-shadow: none; background: transparent; color: var(--ui-secondary);
+}
+main .request-views button[aria-pressed="true"] {
+  color: var(--ui-text); background: transparent; box-shadow: none;
+  border-bottom-color: var(--ui-accent);
+}
+@media (pointer: coarse) {
+  main .request-views button, #requests-rows summary { min-height: 44px; }
+}
+.request-primary { margin-bottom: 6px; }
+.request-primary label:first-child { max-width: 34rem; }
+#request-filter-options { margin-block: 4px 12px; }
+#request-filter-options summary { width: fit-content; cursor: pointer; font-size: 13px; color: var(--ui-secondary); }
+#request-filter-options .browse-controls { margin: 6px 0; }
+@media (max-width: 650px) {
+  .request-primary label:first-child { min-width: 0; }
+  #request-filter-options summary { padding-block: 7px; }
+}
+</style></head><body>
+<header><a href="index.html">Project index</a><h1>Projects &amp; ideas</h1><p>Fictional projects and their dated work evidence.</p><nav class="browse-nav" aria-label="Browse network"><a href="Review.html">Findings</a><a href="People.html">People</a><a href="Lists.html">Lists and networks</a><a href="Goals.html">Goals</a><a href="Projects.html" aria-current="page">Projects &amp; ideas</a><a href="Integration.html">Integration</a></nav></header>
+<main id="main"><p><a href="person-profiles/exports/collections/projects.csv" download>Projects CSV</a> · <a href="person-profiles/exports/collections/projects.json" download>JSON</a></p><style>.map-entry{margin:0 0 10px;font-size:13px}.catalog-note{max-width:85ch}.project-primary{grid-template-columns: minmax(150px,1fr) minmax(160px,2fr) minmax(135px,1fr) auto;align-items:end}.description-choice{display:flex;align-items:center;gap:7px;font-size:13px;min-height:34px}.description-choice input{width:auto;margin:0}.project-options{margin:7px 0 10px;font-size:13px}.project-options>summary{cursor:pointer}.work-editor label{display:block;margin:6px 0}.work-editor input,.work-editor select{max-width:100%}.projects-table{min-width:700px;font-size:13px}.projects-table td{padding:9px 10px;vertical-align:top}.projects-table td:first-child{width:34%;min-width:230px}.projects-table td:nth-child(3){max-width:210px}.projects-table td:nth-child(4){min-width:160px;max-width:260px}.projects-table ul{padding-left:18px;margin:7px 0}.projects-table li{margin:4px 0}.projects-table details{margin:4px 0}.projects-table summary{font-size:12px;cursor:pointer}.projects-table .record-status{font-size:12px}.projects-table .record-summary{font-size:13px;color:var(--ui-secondary);margin:5px 0;max-width:70ch}.projects-table .person-links a{font-size:13px}.projects-table .origin{display:block;margin-top:3px;color:var(--ui-secondary);font-size:12px}.projects-table small{display:block;font-size:11px;color:var(--ui-secondary)}@media(max-width:650px){.project-primary{grid-template-columns:1fr}.description-choice{min-height:44px}}</style><div class="browse-controls project-primary"><label>Browse<select id="view"><option value="catalog">Projects, ideas &amp; open problems</option><option value="knowledge">Knowledge findings</option></select></label><label>Search<input id="q" type="search" placeholder="All words, any order" autocomplete="off"></label><label>Work status<select id="workflow"><option value="">All work statuses</option><option value="unknown">Unknown</option><option value="not_acknowledged">Not acknowledged</option><option value="acknowledged">Acknowledged</option><option value="in_progress">In progress</option><option value="done">Done</option></select></label><label class="description-choice"><input type="checkbox" id="descriptions">Show descriptions</label></div><details class="project-options"><summary>More filters</summary><div class="browse-controls"><label>Person in evidence<select id="person"><option value="">Everyone</option></select></label><label>Type<select id="type"><option value="">All types</option><option value="project">Projects</option><option value="idea">All ideas</option><option value="project_idea">Project ideas</option><option value="open_problem">Open problems</option></select></label><label>Subtype<select id="subtype"><option value="">All subtypes</option><option value="gathering">Gathering</option><option value="technical">Technical</option><option value="other">Other</option><option value="unknown">Unknown</option></select></label><label>Sort<select id="sort"><option value="name">Name A–Z</option><option value="latest">Latest cited evidence</option><option value="sources">Most sources</option></select></label><label>Rows<select id="size"><option>25</option><option selected>50</option><option>100</option></select></label><button id="clear" type="button">Reset filters</button></div></details>
+<div id="owner-downloads" hidden>My saved statuses <button type="button" id="work-csv">CSV</button> <button type="button" id="work-json">JSON</button></div><p id="count" class="muted" aria-live="polite"></p><nav id="pager-top" class="people-pager" aria-label="Results pages, top"></nav><div class="table-scroll"><table class="projects-table"><caption id="caption"></caption><thead><tr><th>Name and evidence</th><th>Type</th><th id="status-column">Work status</th><th>People / source context</th><th>Source coverage</th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty" class="empty" hidden>No matching records.</p><nav id="pager-bottom" class="people-pager" aria-label="Results pages, bottom"></nav>
+<details class="coverage-explainer"><summary>What these records establish</summary><p>Projects, ideas and open problems require reviewed records. An open problem records a question at the time it was raised. Its dated status shows what response or decision the sources support. Their status is a dated claim, not a progress percentage. “Unknown” means no supported status has been published. Knowledge findings keep their original finding status; it does not become project status. People shown are linked by exact finding membership. Source context identifies the recorded conversation, not its participants or network membership.</p><p>Open a record’s evidence to inspect its source-backed findings. Typed project relationships, when present, appear separately with direction. Work status tracks a named party and a specific action as of the cited date. An unanswered invitation leaves receipt unknown. Owner tracking can be saved in this browser for each project, idea or problem. The source description stays available under evidence. Current goals remain in <a href="Goals.html">Goals</a>.</p></details>
+<style>.projects-table .group-origin{display:flex;align-items:baseline;gap:.55em;flex-wrap:wrap}
+.group-preview-trigger{appearance:none;border:0;padding:0;background:transparent;color:var(--ui-link,#275d79);font:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;text-align:left}
+.group-preview-trigger::before{content:'Group · ';color:var(--ui-secondary,#555);text-decoration:none}
+.projects-table .group-origin a{font-size:11px}
+.group-preview{position:fixed;z-index:1000;box-sizing:border-box;width:min(355px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:14px 16px;border:1px solid var(--ui-border,#cecac1);border-radius:10px;background:var(--ui-surface,#fff);color:var(--ui-text,#262823);box-shadow:0 6px 26px #171a2426;font-size:13px;line-height:1.4}
+.group-preview[hidden]{display:none}.group-preview-head,.group-preview-actions{display:flex;align-items:center;gap:10px}.group-preview-head h3{margin:0;flex:1;font-size:16px}.group-preview p{margin:9px 0;color:var(--ui-secondary,#525751)}
+.group-preview button{font:inherit;cursor:pointer}.group-preview-list{margin:8px 0;padding:0 0 0 18px;max-height:min(215px,34dvh);overflow:auto;overscroll-behavior:contain}.group-preview-list li{padding:2px 0;overflow-wrap:anywhere}.group-preview-actions{margin-top:11px;flex-wrap:wrap}.group-preview-actions a{margin-right:auto}.group-preview button:focus-visible,.group-preview-trigger:focus-visible,.group-preview-list:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+</style><script>/* One preview per page. Render labels as text and keep navigation to the source separate. */
+(() => {
+ const panel=document.createElement('section');
+ panel.id='project-group-preview';panel.className='group-preview';panel.hidden=true;
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','project-group-title');
+ document.body.append(panel);
+ let trigger=null,pinned=false,timeout=null,suppressFocus=false;
+ const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
+ function close(restore=false){
+  clearTimeout(timeout);if(!trigger)return;
+  const old=trigger;trigger=null;pinned=false;panel.hidden=true;old.setAttribute('aria-expanded','false');
+  if(restore&&old.isConnected){suppressFocus=true;old.focus({preventScroll:true});suppressFocus=false;}
+ }
+ function position(){
+  if(!trigger)return;if(!trigger.isConnected){close();return;}
+  const rect=trigger.getBoundingClientRect(),box=panel.getBoundingClientRect(),pad=10;
+  const left=Math.max(pad,Math.min(innerWidth-box.width-pad,rect.left));
+  const top=innerHeight-rect.bottom>=box.height+pad?rect.bottom+3:
+   Math.max(pad,Math.min(innerHeight-box.height-pad,rect.top-box.height-3));
+  panel.style.left=left+'px';panel.style.top=top+'px';
+ }
+ function schedule(){clearTimeout(timeout);timeout=setTimeout(()=>{
+  if(!pinned&&!panel.matches(':hover')&&!panel.contains(document.activeElement)&&trigger!==document.activeElement)close();
+ },180);}
+ function download(format,d){
+  const headers=['group_id','group','coverage','captured','first_reviewed_author_date','last_reviewed_author_date','active_records','named_labels','label'];
+  const values=[d.group_id,d.group,d.coverage,d.captured,d.first,d.last,d.active_records,d.names.length];
+  const csvCell=x=>{let v=String(x??'');if(/^[\s]*[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+  const csv=[headers,...(d.names.length?d.names:['']).map(label=>[...values,label])].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+  const blob=new Blob([format==='csv'?csv:JSON.stringify(d,null,2)+'\n'],{type:format==='csv'?'text/csv;charset=utf-8':'application/json'});
+  const url=URL.createObjectURL(blob),a=make('a');a.href=url;a.download='group-'+d.group_id.replace(/[^\w-]/g,'-')+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ function show(button,group,records){
+  clearTimeout(timeout);if(suppressFocus)return;
+  if(trigger===button)return;
+  close();trigger=button;button.setAttribute('aria-expanded','true');
+  const membership=records.mode==='roster',authors=records.mode==='authors',names=records.names||[];
+  const title=make('h3',group.title||'Group conversation');title.id='project-group-title';
+  const head=make('div');head.className='group-preview-head';const dismiss=make('button','Close');dismiss.type='button';dismiss.onclick=()=>close(true);head.append(title,dismiss);
+  const desc=make('p');
+  if(membership)desc.textContent=records.total+' active roster records at the '+records.captured+' archive capture (Pacific). '+names.length+' have a display name. Labels come from the roster or the exact WhatsApp account display name.';
+  else if(authors)desc.textContent='A membership list is unavailable. These '+names.length+' display labels appear on authors of reviewed messages'+(records.first&&records.last?' from '+records.first+' to '+records.last:'')+'.';
+  else desc.textContent='The available sources do not provide a membership list or named authors for this group.';
+  panel.replaceChildren(head,desc);
+  if(names.length){const list=make('ul');list.className='group-preview-list';list.tabIndex=0;list.setAttribute('aria-label',membership?'Archived member labels':'Reviewed author labels');for(const name of names)list.append(make('li',name));panel.append(list);}
+  const actions=make('div');actions.className='group-preview-actions';const source=make('a','Open source conversation');source.href='Review.html#'+new URLSearchParams({conversation:group.id});actions.append(source);
+  if(membership||authors){const exported={group_id:group.id,group:group.title,coverage:membership?'Archived active roster records':'Reviewed author labels only',captured:records.captured||null,first:records.first||null,last:records.last||null,active_records:membership?records.total:null,names};
+   for(const [format,label] of [['csv','CSV'],['json','JSON']]){const b=make('button',label);b.type='button';b.setAttribute('aria-label','Download this group as '+label);b.onclick=()=>download(format,exported);actions.append(b);}}
+  panel.append(actions);panel.hidden=false;position();
+ }
+ function origin(group,records){
+  const line=make('div');line.className='origin group-origin';
+  const button=make('button',group.title||'Group conversation');button.type='button';button.className='group-preview-trigger';button.setAttribute('aria-label',(group.title||'Group conversation')+' group details');button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','false');
+  const open=()=>show(button,group,records||{});button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&(!pinned||trigger===button))open();});button.addEventListener('pointerleave',schedule);
+  button.addEventListener('focus',()=>{if(!pinned||trigger===button)open();});button.addEventListener('blur',schedule);
+  button.addEventListener('click',e=>{if(trigger===button&&pinned){close();return;}open();pinned=true;if(e.detail===0)panel.querySelector('button').focus();});
+  const source=make('a','Source');source.href='Review.html#'+new URLSearchParams({conversation:group.id});source.setAttribute('aria-label','Open '+(group.title||'group')+' source conversation');
+  line.append(button,source);return line;
+ }
+ panel.addEventListener('pointerenter',()=>clearTimeout(timeout));panel.addEventListener('pointerleave',schedule);
+ panel.addEventListener('focusout',()=>setTimeout(()=>{if(trigger&&!panel.contains(document.activeElement)&&trigger!==document.activeElement)close();},0));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&trigger){e.preventDefault();close(panel.contains(document.activeElement)||trigger===document.activeElement);}});
+ document.addEventListener('pointerdown',e=>{if(trigger&&!trigger.contains(e.target)&&!panel.contains(e.target))close();},true);
+ addEventListener('resize',position);addEventListener('scroll',position,true);
+ window.projectGroupPreview={origin,close};
+})();
+</script></main><footer>Fictional demonstration · <a href="design.html">Data boundaries</a></footer><script id="browse-data" type="application/json">{"rows": [{"id": "project:board-game-night", "type": "project", "label": "Imaginary board-game evening", "summary": "Could you suggest a room for our fictional board-game evening?", "status": {"value": "proposed", "as_of": "2023-01-01T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0001"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0001"], "finding_ids": ["finding:synthetic:0001"], "findings": [{"id": "finding:synthetic:0001", "title": "Community room suggestions · example 1"}], "origins": [{"id": "demo-garden-group", "title": "Imaginary Community Garden", "kind": "group"}], "people": [{"id": "demo-person-1", "name": "Alex Example"}], "latest": "2023-01-01T17:00:00+00:00", "relations": [], "workflow": {"value": "unknown", "source_ids": []}, "subtype": {"value": "gathering", "as_of": "2023-01-01T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0001"], "basis": "The request names a board-game evening.", "finding_ids": ["finding:synthetic:0001"]}}, {"id": "project:pottery-workshop", "type": "project", "label": "Imaginary pottery workshop", "summary": "I will send the imaginary pottery workshop outline on Friday.", "status": {"value": "proposed", "as_of": "2023-01-05T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0002"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0002"], "finding_ids": ["finding:synthetic:0002"], "findings": [{"id": "finding:synthetic:0002", "title": "Send the workshop outline · example 1"}], "origins": [{"id": "whatsapp-demo-person-1", "title": "Alex Example", "kind": "direct"}], "people": [{"id": "demo-person-1", "name": "Alex Example"}], "latest": "2023-01-05T17:00:00+00:00", "relations": [], "workflow": {"value": "acknowledged", "as_of": "2023-01-05T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0002"], "basis": "The assignee explicitly promised to send the outline.", "finding_ids": ["finding:synthetic:0002"], "responsible_id": "demo-person-1", "responsible": "Alex Example", "scope": "Send the workshop outline"}, "subtype": {"value": "gathering", "as_of": "2023-01-05T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0002"], "basis": "The commitment concerns a workshop.", "finding_ids": ["finding:synthetic:0002"]}}, {"id": "finding:synthetic:0006", "type": "knowledge", "label": "Preferred meeting format · example 1", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-01-21T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0006"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0006"], "finding_ids": ["finding:synthetic:0006"], "findings": [{"id": "finding:synthetic:0006", "title": "Preferred meeting format · example 1"}], "origins": [{"id": "whatsapp-demo-person-1", "title": "Alex Example", "kind": "direct"}], "people": [{"id": "demo-person-1", "name": "Alex Example"}], "latest": "2023-01-21T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0012", "type": "knowledge", "label": "Document a collaboration preference · example 1", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-02-14T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0012"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0012"], "finding_ids": ["finding:synthetic:0012"], "findings": [{"id": "finding:synthetic:0012", "title": "Document a collaboration preference · example 1"}], "origins": [{"id": "whatsapp-demo-person-1", "title": "Alex Example", "kind": "direct"}], "people": [{"id": "demo-person-1", "name": "Alex Example"}], "latest": "2023-02-14T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0018", "type": "knowledge", "label": "Preferred meeting format · example 2", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-03-10T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0018"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0018"], "finding_ids": ["finding:synthetic:0018"], "findings": [{"id": "finding:synthetic:0018", "title": "Preferred meeting format · example 2"}], "origins": [{"id": "whatsapp-demo-person-2", "title": "Jordan Demo", "kind": "direct"}], "people": [{"id": "demo-person-2", "name": "Jordan Demo"}], "latest": "2023-03-10T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0024", "type": "knowledge", "label": "Document a collaboration preference · example 2", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-04-03T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0024"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0024"], "finding_ids": ["finding:synthetic:0024"], "findings": [{"id": "finding:synthetic:0024", "title": "Document a collaboration preference · example 2"}], "origins": [{"id": "whatsapp-demo-person-2", "title": "Jordan Demo", "kind": "direct"}], "people": [{"id": "demo-person-2", "name": "Jordan Demo"}], "latest": "2023-04-03T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0030", "type": "knowledge", "label": "Preferred meeting format · example 3", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-04-27T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0030"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0030"], "finding_ids": ["finding:synthetic:0030"], "findings": [{"id": "finding:synthetic:0030", "title": "Preferred meeting format · example 3"}], "origins": [{"id": "whatsapp-demo-person-3", "title": "Casey Sample", "kind": "direct"}], "people": [{"id": "demo-person-3", "name": "Casey Sample"}], "latest": "2023-04-27T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0036", "type": "knowledge", "label": "Document a collaboration preference · example 3", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-05-21T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0036"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0036"], "finding_ids": ["finding:synthetic:0036"], "findings": [{"id": "finding:synthetic:0036", "title": "Document a collaboration preference · example 3"}], "origins": [{"id": "demo-garden-group", "title": "Imaginary Community Garden", "kind": "group"}], "people": [{"id": "demo-person-3", "name": "Casey Sample"}], "latest": "2023-05-21T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0042", "type": "knowledge", "label": "Preferred meeting format · example 4", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-06-14T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0042"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0042"], "finding_ids": ["finding:synthetic:0042"], "findings": [{"id": "finding:synthetic:0042", "title": "Preferred meeting format · example 4"}], "origins": [{"id": "whatsapp-demo-person-4", "title": "Morgan Fiction", "kind": "direct"}], "people": [{"id": "demo-person-4", "name": "Morgan Fiction"}], "latest": "2023-06-14T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0048", "type": "knowledge", "label": "Document a collaboration preference · example 4", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-07-08T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0048"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0048"], "finding_ids": ["finding:synthetic:0048"], "findings": [{"id": "finding:synthetic:0048", "title": "Document a collaboration preference · example 4"}], "origins": [{"id": "whatsapp-demo-person-4", "title": "Morgan Fiction", "kind": "direct"}], "people": [{"id": "demo-person-4", "name": "Morgan Fiction"}], "latest": "2023-07-08T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0054", "type": "knowledge", "label": "Preferred meeting format · example 5", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-08-01T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0054"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0054"], "finding_ids": ["finding:synthetic:0054"], "findings": [{"id": "finding:synthetic:0054", "title": "Preferred meeting format · example 5"}], "origins": [{"id": "whatsapp-demo-person-5", "title": "Riley Placeholder", "kind": "direct"}], "people": [{"id": "demo-person-5", "name": "Riley Placeholder"}], "latest": "2023-08-01T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0060", "type": "knowledge", "label": "Document a collaboration preference · example 5", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-08-25T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0060"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0060"], "finding_ids": ["finding:synthetic:0060"], "findings": [{"id": "finding:synthetic:0060", "title": "Document a collaboration preference · example 5"}], "origins": [{"id": "whatsapp-demo-person-5", "title": "Riley Placeholder", "kind": "direct"}], "people": [{"id": "demo-person-5", "name": "Riley Placeholder"}], "latest": "2023-08-25T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0066", "type": "knowledge", "label": "Preferred meeting format · example 6", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-09-18T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0066"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0066"], "finding_ids": ["finding:synthetic:0066"], "findings": [{"id": "finding:synthetic:0066", "title": "Preferred meeting format · example 6"}], "origins": [{"id": "whatsapp-demo-person-6", "title": "Taylor Test", "kind": "direct"}], "people": [{"id": "demo-person-6", "name": "Taylor Test"}], "latest": "2023-09-18T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0072", "type": "knowledge", "label": "Document a collaboration preference · example 6", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-10-12T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0072"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0072"], "finding_ids": ["finding:synthetic:0072"], "findings": [{"id": "finding:synthetic:0072", "title": "Document a collaboration preference · example 6"}], "origins": [{"id": "whatsapp-demo-person-6", "title": "Taylor Test", "kind": "direct"}], "people": [{"id": "demo-person-6", "name": "Taylor Test"}], "latest": "2023-10-12T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0078", "type": "knowledge", "label": "Preferred meeting format · example 7", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-11-05T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0078"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0078"], "finding_ids": ["finding:synthetic:0078"], "findings": [{"id": "finding:synthetic:0078", "title": "Preferred meeting format · example 7"}], "origins": [{"id": "demo-garden-group", "title": "Imaginary Community Garden", "kind": "group"}], "people": [{"id": "demo-person-1", "name": "Alex Example"}], "latest": "2023-11-05T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0084", "type": "knowledge", "label": "Document a collaboration preference · example 7", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-11-29T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0084"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0084"], "finding_ids": ["finding:synthetic:0084"], "findings": [{"id": "finding:synthetic:0084", "title": "Document a collaboration preference · example 7"}], "origins": [{"id": "whatsapp-demo-person-1", "title": "Alex Example", "kind": "direct"}], "people": [{"id": "demo-person-1", "name": "Alex Example"}], "latest": "2023-11-29T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0090", "type": "knowledge", "label": "Preferred meeting format · example 8", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2023-12-23T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0090"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0090"], "finding_ids": ["finding:synthetic:0090"], "findings": [{"id": "finding:synthetic:0090", "title": "Preferred meeting format · example 8"}], "origins": [{"id": "whatsapp-demo-person-2", "title": "Jordan Demo", "kind": "direct"}], "people": [{"id": "demo-person-2", "name": "Jordan Demo"}], "latest": "2023-12-23T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0096", "type": "knowledge", "label": "Document a collaboration preference · example 8", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-01-16T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0096"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0096"], "finding_ids": ["finding:synthetic:0096"], "findings": [{"id": "finding:synthetic:0096", "title": "Document a collaboration preference · example 8"}], "origins": [{"id": "whatsapp-demo-person-2", "title": "Jordan Demo", "kind": "direct"}], "people": [{"id": "demo-person-2", "name": "Jordan Demo"}], "latest": "2024-01-16T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0102", "type": "knowledge", "label": "Preferred meeting format · example 9", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-02-09T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0102"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0102"], "finding_ids": ["finding:synthetic:0102"], "findings": [{"id": "finding:synthetic:0102", "title": "Preferred meeting format · example 9"}], "origins": [{"id": "whatsapp-demo-person-3", "title": "Casey Sample", "kind": "direct"}], "people": [{"id": "demo-person-3", "name": "Casey Sample"}], "latest": "2024-02-09T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0108", "type": "knowledge", "label": "Document a collaboration preference · example 9", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-03-04T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0108"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0108"], "finding_ids": ["finding:synthetic:0108"], "findings": [{"id": "finding:synthetic:0108", "title": "Document a collaboration preference · example 9"}], "origins": [{"id": "whatsapp-demo-person-3", "title": "Casey Sample", "kind": "direct"}], "people": [{"id": "demo-person-3", "name": "Casey Sample"}], "latest": "2024-03-04T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0114", "type": "knowledge", "label": "Preferred meeting format · example 10", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-03-28T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0114"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0114"], "finding_ids": ["finding:synthetic:0114"], "findings": [{"id": "finding:synthetic:0114", "title": "Preferred meeting format · example 10"}], "origins": [{"id": "whatsapp-demo-person-4", "title": "Morgan Fiction", "kind": "direct"}], "people": [{"id": "demo-person-4", "name": "Morgan Fiction"}], "latest": "2024-03-28T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0120", "type": "knowledge", "label": "Document a collaboration preference · example 10", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-04-21T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0120"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0120"], "finding_ids": ["finding:synthetic:0120"], "findings": [{"id": "finding:synthetic:0120", "title": "Document a collaboration preference · example 10"}], "origins": [{"id": "demo-garden-group", "title": "Imaginary Community Garden", "kind": "group"}], "people": [{"id": "demo-person-4", "name": "Morgan Fiction"}], "latest": "2024-04-21T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0126", "type": "knowledge", "label": "Preferred meeting format · example 11", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-05-15T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0126"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0126"], "finding_ids": ["finding:synthetic:0126"], "findings": [{"id": "finding:synthetic:0126", "title": "Preferred meeting format · example 11"}], "origins": [{"id": "whatsapp-demo-person-5", "title": "Riley Placeholder", "kind": "direct"}], "people": [{"id": "demo-person-5", "name": "Riley Placeholder"}], "latest": "2024-05-15T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0132", "type": "knowledge", "label": "Document a collaboration preference · example 11", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-06-08T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0132"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0132"], "finding_ids": ["finding:synthetic:0132"], "findings": [{"id": "finding:synthetic:0132", "title": "Document a collaboration preference · example 11"}], "origins": [{"id": "whatsapp-demo-person-5", "title": "Riley Placeholder", "kind": "direct"}], "people": [{"id": "demo-person-5", "name": "Riley Placeholder"}], "latest": "2024-06-08T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0138", "type": "knowledge", "label": "Preferred meeting format · example 12", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-07-02T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0138"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0138"], "finding_ids": ["finding:synthetic:0138"], "findings": [{"id": "finding:synthetic:0138", "title": "Preferred meeting format · example 12"}], "origins": [{"id": "whatsapp-demo-person-6", "title": "Taylor Test", "kind": "direct"}], "people": [{"id": "demo-person-6", "name": "Taylor Test"}], "latest": "2024-07-02T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0144", "type": "knowledge", "label": "Document a collaboration preference · example 12", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-07-26T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0144"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0144"], "finding_ids": ["finding:synthetic:0144"], "findings": [{"id": "finding:synthetic:0144", "title": "Document a collaboration preference · example 12"}], "origins": [{"id": "whatsapp-demo-person-6", "title": "Taylor Test", "kind": "direct"}], "people": [{"id": "demo-person-6", "name": "Taylor Test"}], "latest": "2024-07-26T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0150", "type": "knowledge", "label": "Preferred meeting format · example 13", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-08-19T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0150"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0150"], "finding_ids": ["finding:synthetic:0150"], "findings": [{"id": "finding:synthetic:0150", "title": "Preferred meeting format · example 13"}], "origins": [{"id": "whatsapp-demo-person-1", "title": "Alex Example", "kind": "direct"}], "people": [{"id": "demo-person-1", "name": "Alex Example"}], "latest": "2024-08-19T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0156", "type": "knowledge", "label": "Document a collaboration preference · example 13", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-09-12T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0156"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0156"], "finding_ids": ["finding:synthetic:0156"], "findings": [{"id": "finding:synthetic:0156", "title": "Document a collaboration preference · example 13"}], "origins": [{"id": "whatsapp-demo-person-1", "title": "Alex Example", "kind": "direct"}], "people": [{"id": "demo-person-1", "name": "Alex Example"}], "latest": "2024-09-12T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0162", "type": "knowledge", "label": "Preferred meeting format · example 14", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-10-06T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0162"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0162"], "finding_ids": ["finding:synthetic:0162"], "findings": [{"id": "finding:synthetic:0162", "title": "Preferred meeting format · example 14"}], "origins": [{"id": "demo-garden-group", "title": "Imaginary Community Garden", "kind": "group"}], "people": [{"id": "demo-person-2", "name": "Jordan Demo"}], "latest": "2024-10-06T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0168", "type": "knowledge", "label": "Document a collaboration preference · example 14", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-10-30T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0168"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0168"], "finding_ids": ["finding:synthetic:0168"], "findings": [{"id": "finding:synthetic:0168", "title": "Document a collaboration preference · example 14"}], "origins": [{"id": "whatsapp-demo-person-2", "title": "Jordan Demo", "kind": "direct"}], "people": [{"id": "demo-person-2", "name": "Jordan Demo"}], "latest": "2024-10-30T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0174", "type": "knowledge", "label": "Preferred meeting format · example 15", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-11-23T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0174"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0174"], "finding_ids": ["finding:synthetic:0174"], "findings": [{"id": "finding:synthetic:0174", "title": "Preferred meeting format · example 15"}], "origins": [{"id": "whatsapp-demo-person-3", "title": "Casey Sample", "kind": "direct"}], "people": [{"id": "demo-person-3", "name": "Casey Sample"}], "latest": "2024-11-23T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0180", "type": "knowledge", "label": "Document a collaboration preference · example 15", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2024-12-17T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0180"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0180"], "finding_ids": ["finding:synthetic:0180"], "findings": [{"id": "finding:synthetic:0180", "title": "Document a collaboration preference · example 15"}], "origins": [{"id": "whatsapp-demo-person-3", "title": "Casey Sample", "kind": "direct"}], "people": [{"id": "demo-person-3", "name": "Casey Sample"}], "latest": "2024-12-17T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0186", "type": "knowledge", "label": "Preferred meeting format · example 16", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2025-01-10T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0186"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0186"], "finding_ids": ["finding:synthetic:0186"], "findings": [{"id": "finding:synthetic:0186", "title": "Preferred meeting format · example 16"}], "origins": [{"id": "whatsapp-demo-person-4", "title": "Morgan Fiction", "kind": "direct"}], "people": [{"id": "demo-person-4", "name": "Morgan Fiction"}], "latest": "2025-01-10T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0192", "type": "knowledge", "label": "Document a collaboration preference · example 16", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2025-02-03T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0192"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0192"], "finding_ids": ["finding:synthetic:0192"], "findings": [{"id": "finding:synthetic:0192", "title": "Document a collaboration preference · example 16"}], "origins": [{"id": "whatsapp-demo-person-4", "title": "Morgan Fiction", "kind": "direct"}], "people": [{"id": "demo-person-4", "name": "Morgan Fiction"}], "latest": "2025-02-03T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0198", "type": "knowledge", "label": "Preferred meeting format · example 17", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2025-02-27T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0198"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0198"], "finding_ids": ["finding:synthetic:0198"], "findings": [{"id": "finding:synthetic:0198", "title": "Preferred meeting format · example 17"}], "origins": [{"id": "whatsapp-demo-person-5", "title": "Riley Placeholder", "kind": "direct"}], "people": [{"id": "demo-person-5", "name": "Riley Placeholder"}], "latest": "2025-02-27T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0204", "type": "knowledge", "label": "Document a collaboration preference · example 17", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2025-03-23T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0204"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0204"], "finding_ids": ["finding:synthetic:0204"], "findings": [{"id": "finding:synthetic:0204", "title": "Document a collaboration preference · example 17"}], "origins": [{"id": "demo-garden-group", "title": "Imaginary Community Garden", "kind": "group"}], "people": [{"id": "demo-person-5", "name": "Riley Placeholder"}], "latest": "2025-03-23T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0210", "type": "knowledge", "label": "Preferred meeting format · example 18", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2025-04-16T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0210"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0210"], "finding_ids": ["finding:synthetic:0210"], "findings": [{"id": "finding:synthetic:0210", "title": "Preferred meeting format · example 18"}], "origins": [{"id": "whatsapp-demo-person-6", "title": "Taylor Test", "kind": "direct"}], "people": [{"id": "demo-person-6", "name": "Taylor Test"}], "latest": "2025-04-16T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0216", "type": "knowledge", "label": "Document a collaboration preference · example 18", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2025-05-10T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0216"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0216"], "finding_ids": ["finding:synthetic:0216"], "findings": [{"id": "finding:synthetic:0216", "title": "Document a collaboration preference · example 18"}], "origins": [{"id": "whatsapp-demo-person-6", "title": "Taylor Test", "kind": "direct"}], "people": [{"id": "demo-person-6", "name": "Taylor Test"}], "latest": "2025-05-10T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0222", "type": "knowledge", "label": "Preferred meeting format · example 19", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2025-06-03T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0222"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0222"], "finding_ids": ["finding:synthetic:0222"], "findings": [{"id": "finding:synthetic:0222", "title": "Preferred meeting format · example 19"}], "origins": [{"id": "whatsapp-demo-person-1", "title": "Alex Example", "kind": "direct"}], "people": [{"id": "demo-person-1", "name": "Alex Example"}], "latest": "2025-06-03T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0228", "type": "knowledge", "label": "Document a collaboration preference · example 19", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2025-06-27T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0228"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0228"], "finding_ids": ["finding:synthetic:0228"], "findings": [{"id": "finding:synthetic:0228", "title": "Document a collaboration preference · example 19"}], "origins": [{"id": "whatsapp-demo-person-1", "title": "Alex Example", "kind": "direct"}], "people": [{"id": "demo-person-1", "name": "Alex Example"}], "latest": "2025-06-27T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0234", "type": "knowledge", "label": "Preferred meeting format · example 20", "summary": "For this fictional contact, a short agenda before a meeting is helpful.", "status": {"value": "historical_outcome_unverified", "as_of": "2025-07-21T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0234"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0234"], "finding_ids": ["finding:synthetic:0234"], "findings": [{"id": "finding:synthetic:0234", "title": "Preferred meeting format · example 20"}], "origins": [{"id": "whatsapp-demo-person-2", "title": "Jordan Demo", "kind": "direct"}], "people": [{"id": "demo-person-2", "name": "Jordan Demo"}], "latest": "2025-07-21T17:00:00+00:00", "relations": []}, {"id": "finding:synthetic:0240", "type": "knowledge", "label": "Document a collaboration preference · example 20", "summary": "This fictional collaborator prefers shared notes after each planning meeting.", "status": {"value": "historical_outcome_unverified", "as_of": "2025-08-14T17:00:00+00:00", "source_ids": ["whatsapp:synthetic:0240"]}, "source_count": 1, "source_ids": ["whatsapp:synthetic:0240"], "finding_ids": ["finding:synthetic:0240"], "findings": [{"id": "finding:synthetic:0240", "title": "Document a collaboration preference · example 20"}], "origins": [{"id": "whatsapp-demo-person-2", "title": "Jordan Demo", "kind": "direct"}], "people": [{"id": "demo-person-2", "name": "Jordan Demo"}], "latest": "2025-08-14T17:00:00+00:00", "relations": []}], "catalog_present": true, "catalog_generated_at": null, "counts": {"project": 2, "knowledge": 40}, "relations": 0, "rejected_count": 0, "group_previews": {"demo-garden-group": {"mode": "roster", "captured": "2026-10-12", "total": 3, "names": ["Garden Volunteer A", "Garden Volunteer B"]}}}</script><script>'use strict';
+const $=id=>document.getElementById(id),data=JSON.parse($('browse-data').textContent);
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const initialView=data.rows.some(r=>r.type!=='knowledge')?'catalog':'knowledge';
+const people=new Map(data.rows.flatMap(r=>r.people.map(p=>[p.id,p.name])));
+let descriptions=false;try{descriptions=localStorage.getItem('network-project-descriptions-v1')==='true';}catch{}
+for(const row of data.rows)for(const relation of row.relations){if(relation.left==='self')people.set('self',relation.left_label);if(relation.right==='self')people.set('self',relation.right_label);}
+const state={q:'',view:initialView,person:'',type:'',workflow:'',subtype:'',sort:'name',size:50,page:1};
+const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+const link=(text,href)=>{const a=el('a',text);a.href=href;return a;};
+const findingURL=id=>'Review.html#'+new URLSearchParams({search:id});
+const workLabels={unknown:'Unknown',not_acknowledged:'Not acknowledged',acknowledged:'Acknowledged',in_progress:'In progress',done:'Done'};
+const subtypeLabels={technical:'Technical',gathering:'Gathering',other:'Other',unknown:'Unknown'};
+const storagePrefix='network-project-owner-work-v1:';
+const ownerEnabled=data.owner_tracking===true && location.protocol==='file:';
+function tracked(row){
+ if(!ownerEnabled)return null;
+ try{const value=JSON.parse(localStorage.getItem(storagePrefix+row.id));return value && Object.hasOwn(workLabels,value.value) && typeof value.as_of==='string' && typeof value.responsible==='string' && typeof value.scope==='string' ? value:null;}catch{return null;}
+}
+function workValue(row){return tracked(row)?.value||row.workflow?.value||'unknown';}
+function renderWork(row,cell,details){
+ const owner=tracked(row),work=row.workflow||{value:'unknown'},fact=row.status;
+ cell.append(el('strong',workLabels[workValue(row)]));
+ if(owner)cell.append(el('small','My tracking · '+day(owner.as_of)),el('small',owner.responsible));
+ else if(work.responsible)cell.append(el('small',work.responsible+' · '+day(work.as_of)));
+ if(owner?.scope||work.scope)cell.append(el('small',owner?.scope||work.scope));
+ details.append(el('p','Recorded description · '+fact.value.replace(/_/g,' ')+' · '+day(fact.as_of)));
+ for(const [name,facet] of [['Work evidence',row.workflow],['Subtype',row.subtype],['Idea type',row.idea_kind]]){
+  if(!facet?.basis)continue;
+  const p=el('p',name+' · '+(facet===row.workflow?workLabels[facet.value]+' · '+facet.responsible+' · ':'')+facet.basis+' '+day(facet.as_of)+' ');
+  for(const id of facet.finding_ids||[]){p.append(link('View cited finding',findingURL(id)),el('span',' '));}p.append(el('small',(facet.source_ids||[]).join(' · ')));details.append(p);
+ }
+ if(!ownerEnabled)return;
+ const wrapper=el('label','My tracking '),select=el('select');select.setAttribute('aria-label','My work status for '+row.label);
+ for(const [value,label] of [['','Use source status'],...Object.entries(workLabels)]){const option=el('option',label);option.value=value;select.append(option);}select.value=owner?.value||'';
+ const party=el('input'),scope=el('input');party.type=scope.type='text';party.maxLength=120;scope.maxLength=240;
+ party.value=owner?.responsible||work.responsible||'';scope.value=owner?.scope||work.scope||'';
+ const partyLabel=el('label','Responsible party '),scopeLabel=el('label','Action ');partyLabel.append(party);scopeLabel.append(scope);
+ const save=el('button','Save my status');save.type='button';const feedback=el('small');feedback.setAttribute('role','status');save.addEventListener('click',()=>{
+  if(select.value&&select.value!=='unknown'&&(!party.value.trim()||!scope.value.trim())){feedback.textContent='Enter the responsible party and action for this status.';(!party.value.trim()?party:scope).focus();return;}
+  try{if(select.value)localStorage.setItem(storagePrefix+row.id,JSON.stringify({value:select.value,as_of:new Date().toISOString(),responsible:party.value.trim(),scope:scope.value.trim()}));else localStorage.removeItem(storagePrefix+row.id);}
+  catch{feedback.textContent='This browser could not save your change.';return;}
+  render();const result=document.querySelector('[data-record="'+CSS.escape(row.id)+'"]');if(result){const d=result.querySelector('details');d.open=true;const edit=d.querySelector('.work-editor');edit.open=true;edit.querySelector('select').focus();}else{$('workflow').focus();}
+ });wrapper.append(select);const editor=el('details');editor.className='work-editor';for(const input of [select,party,scope])input.addEventListener('input',()=>editor.setAttribute('data-unsaved','true'));editor.append(el('summary','Edit my tracking'),wrapper,partyLabel,scopeLabel,save,feedback,el('small','Saved in this browser. Published downloads use the source status.'));details.append(editor);
+
+}
+function ownerRecords(){return data.rows.filter(row=>row.type!=='knowledge'&&tracked(row)).map(row=>({id:row.id,label:row.label,owner_workflow:tracked(row).value,owner_as_of:tracked(row).as_of,responsible:tracked(row).responsible,action:tracked(row).scope,source_workflow:row.workflow?.value||'unknown'}));}
+function downloadTracking(format){
+ const rows=ownerRecords(),columns=['id','label','owner_workflow','owner_as_of','responsible','action','source_workflow'];
+ const quote=value=>{let text=String(value??'');if(/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+ const text=format==='json'?JSON.stringify({scope:'My saved project statuses in this browser',rows},null,2):[columns,...rows.map(row=>columns.map(key=>row[key]))].map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
+ const url=URL.createObjectURL(new Blob([text],{type:format==='json'?'application/json':'text/csv;charset=utf-8'}));const a=link('Download',url);a.download='my-project-work-statuses.'+format;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function route(){return '#'+new URLSearchParams(state);}
+function profileURL(id){return 'wiki/'+encodeURIComponent(id)+'.html?return='+encodeURIComponent('Projects.html'+route());}
+const searchIndex=new Map(data.rows.map(r=>[r.id,norm([r.label,r.summary,r.status.value,...r.people.map(p=>p.name),...(r.origins||[]).map(o=>o.title),...r.relations.map(e=>e.left_label+' '+e.type+' '+e.right_label)].join(' '))]));
+function restore(){
+ const p=new URLSearchParams(location.hash.slice(1));state.q=(p.get('q')||'').slice(0,1000);state.person=people.has(p.get('person'))?p.get('person'):'';state.view=['catalog','knowledge'].includes(p.get('view'))?p.get('view'):initialView;state.type=['project','idea','project_idea','open_problem'].includes(p.get('type'))?p.get('type'):'';state.workflow=Object.hasOwn(workLabels,p.get('workflow'))?p.get('workflow'):'';state.subtype=Object.hasOwn(subtypeLabels,p.get('subtype'))?p.get('subtype'):'';state.sort=['name','latest','sources'].includes(p.get('sort'))?p.get('sort'):'name';state.size=[25,50,100].includes(Number(p.get('size')))?Number(p.get('size')):50;state.page=Math.max(1,Math.floor(Number(p.get('page'))||1));sync();
+}
+function sync(){for(const k of ['q','view','person','type','workflow','subtype','sort','size'])$(k).value=String(state[k]);for(const k of ['type','workflow','subtype'])$(k).disabled=state.view==='knowledge';}
+function filtered(){const terms=norm(state.q).trim().split(/\s+/).filter(Boolean);return data.rows.filter(r=>(state.view==='knowledge'?r.type==='knowledge':r.type!=='knowledge')&&(!state.person||r.people.some(p=>p.id===state.person)||r.relations.some(e=>e.left===state.person||e.right===state.person))&&(state.view==='knowledge'||((!state.type||r.type===state.type||(state.type==='project_idea'&&r.idea_kind?.value==='project_idea'))&&(!state.workflow||workValue(r)===state.workflow)&&(!state.subtype||(r.type!=='open_problem'&&(r.subtype?.value||'unknown')===state.subtype))))&&terms.every(t=>searchIndex.get(r.id).includes(t))).sort((a,b)=>(state.sort==='latest'?b.latest.localeCompare(a.latest):state.sort==='sources'?b.source_count-a.source_count:0)||a.label.localeCompare(b.label)||a.id.localeCompare(b.id));}
+function windowFor(total,page,size){const pages=Math.max(1,Math.ceil(total/size));page=Math.min(pages,Math.max(1,Number.isFinite(page)?Math.floor(page):1));return {page,pages,start:(page-1)*size,end:Math.min(page*size,total)};}
+function paginate(target,total){
+ target.replaceChildren();const w=windowFor(total,state.page,state.size);target.hidden=w.pages===1;if(target.hidden)return;
+ target.append(el('span',`${w.start+1}–${w.end} of ${total}`));
+ const button=(label,page,disabled)=>{const b=el('button',label);b.type='button';b.disabled=!!disabled;if(label===String(w.page))b.setAttribute('aria-current','page');b.addEventListener('click',()=>{state.page=page;location.hash=route();});target.append(b);};
+ button('First',1,w.page===1);button('Previous',w.page-1,w.page===1);const pages=new Set([1,w.pages]);for(let n=Math.max(1,w.page-2);n<=Math.min(w.pages,w.page+2);n++)pages.add(n);let previous=0;for(const page of [...pages].sort((a,b)=>a-b)){if(previous&&page>previous+1)target.append(el('span','…'));button(String(page),page);previous=page;}button('Next',w.page+1,w.page===w.pages);button('Last',w.pages,w.page===w.pages);
+}
+function day(value){return value?value.slice(0,10):'Date unknown';}
+function render(){
+ window.projectGroupPreview?.close();
+ const all=filtered(),w=windowFor(all.length,state.page,state.size);state.page=w.page;$('rows').replaceChildren();
+ for(const row of all.slice(w.start,w.end)){
+  const tr=el('tr');tr.setAttribute('data-record',row.id);const title=el('td');title.append(row.type==='knowledge'?link(row.label,findingURL(row.id)):el('strong',row.label));
+  if(descriptions&&row.summary){const text=el('p',row.summary);text.className='record-summary';title.append(text);}
+  const details=el('details'),summary=el('summary',row.source_count+' source'+(row.source_count===1?'':'s')+(row.relations.length?' · relationships':''));details.append(summary);if(!descriptions&&row.summary){const text=el('p',row.summary);text.className='record-summary';details.append(text);}const list=el('ul');for(const f of row.findings){const li=el('li');li.append(link(f.title,findingURL(f.id)));list.append(li);}if(row.catalog_snapshot){for(const sid of row.source_ids)list.append(el('li',sid));details.append(el('p','Source locators in the official catalog.'));}details.append(list);
+  if(row.relations.length){const list=el('ul');for(const r of row.relations){const li=el('li');li.append(people.has(r.left)?link(r.left_label,profileURL(r.left)):el('span',r.left_label),el('span',' → '+r.type.replace(/_/g,' ')+' → '),people.has(r.right)?link(r.right_label,profileURL(r.right)):el('span',r.right_label),el('span',' · '+r.source_count+' source records'));list.append(li);}details.append(list);}title.append(details);
+  const status=el('td');status.className='record-status';if(row.type!=='knowledge')renderWork(row,status,details);else status.append(el('span',row.status.value.toLowerCase()==='unknown'?'Status unknown':row.status.value.replace(/_/g,' ')),el('small',row.type==='knowledge'?'Finding status · '+day(row.status.as_of):'As of '+day(row.status.as_of)));
+  const personCell=el('td');personCell.className='person-links';
+  if(row.people.length){personCell.append(link(row.people[0].name,profileURL(row.people[0].id)));if(row.people.length>1){const more=el('details');more.append(el('summary','+'+(row.people.length-1)+' people'));for(const p of row.people.slice(1)){const line=el('div');line.append(link(p.name,profileURL(p.id)));more.append(line);}personCell.append(more);}}
+  const origins=row.origins||[];
+  for(const origin of origins){if(origin.kind==='group'&&window.projectGroupPreview){personCell.append(window.projectGroupPreview.origin(origin,data.group_previews?.[origin.id]));continue;}if(!row.people.length||descriptions){const label='From '+(origin.kind==='group'?'group conversation':origin.kind==='direct'?'direct conversation':'conversation')+': '+(origin.title||'name not recorded');const source=link(label,'Review.html#'+new URLSearchParams({conversation:origin.id}));source.className='origin';personCell.append(source);}}
+  if(!row.people.length&&!origins.length)personCell.append(el('span','Origin not recorded'));
+  const coverage=el('td');coverage.append(el('span',row.source_count+' sources · '+row.finding_ids.length+' findings'));if(descriptions)coverage.append(el('small','Latest: '+day(row.latest)));
+  const kind=el('td',row.type==='knowledge'?'Knowledge finding':row.type==='project'?'Project':row.type==='open_problem'?'Open problem':row.idea_kind?.value==='project_idea'?'Project idea':'Idea');if(row.subtype?.value&&row.subtype.value!=='unknown')kind.append(el('small',subtypeLabels[row.subtype.value]));
+  tr.append(title,kind,status,personCell,coverage);$('rows').append(tr);
+ }
+ $('owner-downloads').hidden=!ownerEnabled||!data.rows.some(row=>row.type!=='knowledge'&&tracked(row));
+ $('status-column').textContent=state.view==='knowledge'?'Finding status':'Work status';
+ $('count').textContent=all.length+' matching '+(state.view==='knowledge'?'knowledge findings':'catalog records')+(all.length?' · Showing '+(w.start+1)+'–'+w.end:'');$('caption').textContent=state.view==='knowledge'?'Published knowledge findings — not canonical project or idea entities. Status applies to each finding.':'Work status applies to the named action and date. Open evidence for the recorded description.';$('empty').hidden=all.length>0;for(const id of ['pager-top','pager-bottom'])paginate($(id),all.length);
+}
+for(const [id,name] of [...people].sort((a,b)=>a[1].localeCompare(b[1]))){const option=el('option',name);option.value=id;$('person').append(option);}
+for(const key of ['q','view','person','type','workflow','subtype','sort','size'])$(key).addEventListener(key==='q'?'input':'change',()=>{state[key]=key==='size'?Number($(key).value):$(key).value;state.page=1;sync();render();try{history.replaceState(null,'',route());}catch{}});
+$('clear').addEventListener('click',()=>{Object.assign(state,{q:'',view:initialView,person:'',type:'',workflow:'',subtype:'',sort:'name',size:50,page:1});sync();render();try{history.replaceState(null,'',route());}catch{}$('q').focus();});
+$('descriptions').checked=descriptions;$('descriptions').addEventListener('change',()=>{descriptions=$('descriptions').checked;try{localStorage.setItem('network-project-descriptions-v1',String(descriptions));}catch{}render();});
+for(const format of ['csv','json'])$('work-'+format)?.addEventListener('click',()=>downloadTracking(format));
+window.addEventListener('app:before-refresh',event=>{if(document.querySelector('.work-editor[data-unsaved]')){event.preventDefault();event.detail.message='Save your project tracking change before refreshing.';}});
+window.addEventListener('storage',event=>{if((event.key===null||event.key.startsWith(storagePrefix))&&!document.querySelector('.work-editor[data-unsaved]'))render();});
+window.addEventListener('hashchange',()=>{restore();render();});restore();render();
+</script><!-- app-update:start --><script>(function installAppUpdates(release) {
+  if (window.AppUpdates) return;
+  function mount() {
+    const time = value => new Intl.DateTimeFormat(undefined, {
+      month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit', second:'2-digit', timeZoneName:'short'
+    }).format(new Date(value));
+    const currentTime = Date.parse(release.builtAt);
+    const development = release.channel === 'development';
+    const detailedVersion = release.app === 'Knowledge Progress page';
+    const preferenceKey = 'development-auto-update:' + release.app;
+    const attemptKey = preferenceKey + ':attempt:' + location.pathname + location.search;
+    let automatic = development;
+    try { automatic = development && localStorage.getItem(preferenceKey) !== 'off'; } catch {}
+
+    const host = document.createElement('div');
+    host.setAttribute('data-app-version-control', '');
+    if(detailedVersion)host.setAttribute('data-version-detail','');
+    const shadow = host.attachShadow({mode:'open'});
+    shadow.innerHTML = `<style>
+      :host{display:inline-flex;align-items:center;font:12px/1.4 system-ui;color:CanvasText;color-scheme:light dark;z-index:5}
+      :host([data-floating]){position:fixed;right:10px;bottom:9px}
+      button{font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,CanvasText 24%,transparent);border-radius:6px;background:Canvas;padding:4px 9px}
+      button:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+      .version{white-space:nowrap;color:color-mix(in srgb,CanvasText 80%,Canvas)}
+      :host([data-version-detail]) .version{white-space:normal;font-size:10px;line-height:1.35;text-align:left;max-width:calc(100vw - 28px)}
+      .notice{margin:0;position:fixed;inset:auto 16px 16px auto;z-index:2147483645;width:max-content;min-width:208px;max-width:calc(100vw - 36px);box-sizing:border-box;border:1px solid color-mix(in srgb,CanvasText 22%,transparent);background:Canvas;color:CanvasText;border-radius:10px;box-shadow:0 4px 18px #0002;padding:12px 14px;text-align:left;letter-spacing:normal;text-transform:none;font:13px/1.45 system-ui}
+      .notice[hidden]{display:none}.dismiss{position:absolute;top:7px;right:8px;border:0;background:transparent;padding:2px 6px;font-size:16px}
+      strong{display:block;padding-right:24px}.summary,.status{margin:3px 0;color:color-mix(in srgb,CanvasText 78%,Canvas)}.status:empty{display:none}
+      .preference{display:flex;align-items:center;gap:6px;margin-top:8px}.preference[hidden],.primary[hidden]{display:none}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.primary{background:CanvasText;color:Canvas;border-color:CanvasText}
+    </style><button class="version" aria-haspopup="dialog" aria-expanded="false">Version</button>
+      <section class="notice" role="dialog" aria-label="App version" hidden><button class="dismiss" aria-label="Dismiss version notice">×</button>
+      <strong></strong><div class="summary"></div><div class="status" role="status"></div><label class="preference" hidden><input type="checkbox" class="auto">Auto-update development builds</label><div class="actions"><button class="primary" hidden>Refresh</button><button class="check">Check for updates</button></div></section>`;
+    const toggle=shadow.querySelector('.version'), panel=shadow.querySelector('.notice'), summary=shadow.querySelector('.summary'), status=shadow.querySelector('.status');
+    const slot=document.querySelector('[data-app-version-slot]') || document.querySelector('body > header, body > nav');
+    if (!slot) host.setAttribute('data-floating','');
+    (slot || document.body).append(host);
+    // A body-level host keeps update notices visible even in a full-screen or map-only view.
+    const tray=document.createElement('div');
+    tray.setAttribute('data-app-version-tray','');
+    tray.style.cssText='position:fixed;z-index:2147483645;inset:auto 0 0 auto;color-scheme:light dark';
+    const shadowTray=tray.attachShadow({mode:'open'});
+    shadowTray.append(shadow.querySelector('style').cloneNode(true),panel);
+    document.body.append(tray);
+    const probe=document.createElement('i');probe.hidden=true;probe.setAttribute('data-app-release-probe','');
+    document.body.append(probe);
+    const preference=shadowTray.querySelector('.preference'), checkbox=shadowTray.querySelector('.auto');
+    const refreshButton=shadowTray.querySelector('.primary');
+    preference.hidden=!development;
+    checkbox.checked=automatic;
+    let pending=null, checking=null, dismissed='', cycle=0, navigating=false, composing=false;
+    let checkFailures=0, nextProbe=0, problem='', blockedUntil=0;
+    let lastCheckResult=null,lastCheckedAt=null;
+    const edited=new Set();
+    function track(event) {
+      const el=event.target;
+      if(el.matches?.('textarea,input,[contenteditable]:not([contenteditable=false])'))edited.add(el);
+    }
+    document.addEventListener('input',track,true);
+    document.addEventListener('compositionstart',()=>{composing=true;},true);
+    document.addEventListener('compositionend',()=>{composing=false;},true);
+    toggle.title='Current version · '+time(release.builtAt);
+    function buildLabel(now=Date.now()) {
+      const minutes=Math.max(0,Math.floor((now-currentTime)/60000));
+      const state=pending?'Update ready':lastCheckResult===true?'Current':lastCheckResult===false?'Check failed':'Checking';
+      return 'Build '+release.id.slice(0,8)+' · '+state+' · built '+minutes+'m ago';
+    }
+    function updateVersionLabel(){
+      if(!detailedVersion)return;
+      toggle.textContent=buildLabel();
+      toggle.title='Displayed build '+release.id+' · '+time(release.builtAt)+(lastCheckedAt?' · Last update check '+time(lastCheckedAt):' · Update check pending')+(pending?' · Refresh available':'');
+      toggle.setAttribute('aria-label',toggle.textContent+'. Open build details and refresh controls.');
+    }
+    updateVersionLabel();
+    if(detailedVersion)setInterval(updateVersionLabel,60000);
+    function open(show=true) {
+      panel.hidden=!show;toggle.setAttribute('aria-expanded',String(show));
+      if(show){
+        shadowTray.querySelector('strong').textContent=pending?'Update available':release.app+' version';
+        summary.textContent=detailedVersion?(pending?'New build ':'Displayed build ')+(pending||release).id.slice(0,8)+' · '+time((pending||release).builtAt):(pending?'New version · ':'Current version · ')+time((pending||release).builtAt);
+        refreshButton.hidden=!(pending||problem);
+      }
+    }
+    function setProblem(message,notify=false){
+      problem=message;status.textContent=message;updateVersionLabel();
+      refreshButton.hidden=!(pending||problem);
+      if(notify && dismissed!==(pending?.id||'check'))open();
+    }
+    function prepareRefresh(origin='manual'){
+      if(composing)return {ok:false,message:'Finish composing text before updating.'};
+      if(document.querySelector('dialog[open]'))return {ok:false,message:'Finish or close the open dialog before updating.'};
+      const preserved=new Set();
+      const detail={origin,message:'',preserve:element=>{if(element)preserved.add(element);}};
+      let handlerFailed=false;
+      const onError=()=>{handlerFailed=true;};
+      window.addEventListener('error',onError);
+      let proceed;
+      try { proceed=window.dispatchEvent(new CustomEvent('app:before-refresh',{cancelable:true,detail})); }
+      finally { window.removeEventListener('error',onError); }
+      if(!proceed||handlerFailed)return {ok:false,message:detail.message||'Your current view could not be saved. Keep this window open.'};
+      for(const field of edited){
+        if(!field.isConnected){edited.delete(field);continue;}
+        if(preserved.has(field))continue;
+        if(field.isContentEditable || field.matches('textarea,input:not([type]),input:is([type=text],[type=email],[type=tel],[type=url],[type=number],[type=password],[type=date],[type=datetime-local],[type=file])') && field.value!==field.defaultValue){
+          return {ok:false,message:'Finish or save the edited field before updating.'};
+        }
+      }
+      try{
+        const containers=[];
+        for(const el of document.querySelectorAll('[id]')){
+          if(el.scrollTop||el.scrollLeft)containers.push([el.id,el.scrollLeft,el.scrollTop]);
+        }
+        const expanded=Array.from(document.querySelectorAll('details[id]'),el=>[el.id,el.open]);
+        const searches=Array.from(document.querySelectorAll('input[type=search][id]'),el=>[el.id,el.value]);
+        const focus=document.activeElement?.id;
+        history.replaceState({...history.state,appReleaseView:{route:location.href,x:scrollX,y:scrollY,containers,expanded,searches,focus,coverageDefaultVersion:detailedVersion?1:undefined}},'');
+      }catch{return {ok:false,message:'Could not preserve your position. Keep this window open and retry.'};}
+      return {ok:true,message:''};
+    }
+    const savedView=history.state?.appReleaseView;
+    if(savedView?.route===location.href){
+      const restore=()=>{
+        for(const [id,value] of savedView.searches||[]){
+          const el=document.getElementById(id);
+          if(el?.matches('input[type=search]') && el.value!==value){
+            el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+          }
+        }
+        for(const [id,expanded] of savedView.expanded||[]){
+          const el=document.getElementById(id);if(el?.matches('details'))el.open=detailedVersion&&id==='review-coverage'&&savedView.coverageDefaultVersion!==1?true:expanded;
+        }
+        for(const [id,x,y] of savedView.containers||[]){
+          const el=document.getElementById(id);if(el){el.scrollLeft=x;el.scrollTop=y;}
+        }
+        if(savedView.focus)document.getElementById(savedView.focus)?.focus({preventScroll:true});
+        window.scrollTo(savedView.x,savedView.y);
+        try{const {appReleaseView,...rest}=history.state||{};history.replaceState(rest,'');}catch{}
+      };
+      if(document.readyState==='complete')requestAnimationFrame(restore);
+      else window.addEventListener('load',()=>requestAnimationFrame(restore),{once:true});
+    }
+    function refresh(origin='manual'){
+      if(navigating)return false;
+      if(origin==='auto'&&(!automatic||!pending||document.hidden||window.__markTreeNativeHandoff===true))return false;
+      if(origin==='auto'){
+        try{
+          if(sessionStorage.getItem(attemptKey)===pending.id){
+            setProblem('The installed page still reports the previous build. Refresh when the new page is ready.',true);
+            return false;
+          }
+        }catch{setProblem('Automatic updating needs tab storage to prevent repeated reloads. Refresh manually.',true);return false;}
+      }
+      const decision=prepareRefresh(origin);
+      if(!decision.ok){blockedUntil=Date.now()+15000;setProblem(decision.message,true);return false;}
+      if(pending){
+        try{sessionStorage.setItem(attemptKey,pending.id);}
+        catch{if(origin==='auto'){setProblem('Could not record this update attempt. Refresh manually.',true);return false;}}
+      }
+      navigating=true;
+      try{location.reload();}
+      catch{navigating=false;setProblem('The page could not reload. Try Refresh again.',true);return false;}
+      setTimeout(()=>{
+        if(navigating){navigating=false;setProblem('The reload did not finish. Your current view is still open.',true);}
+      },8000);
+      return true;
+    }
+    function setAutoUpdate(value){
+      automatic=development&&Boolean(value);
+      checkbox.checked=automatic;
+      try{localStorage.setItem(preferenceKey,automatic?'on':'off');}
+      catch{status.textContent='This preference applies to this window.';}
+      if(pending&&automatic){blockedUntil=0;refresh('auto');}
+      return automatic;
+    }
+    function check(manual=false){
+      if(navigating)return Promise.resolve(false);
+      if(manual){open();status.textContent='Checking…';}
+      if(checking)return checking;
+      if(!manual&&Date.now()<nextProbe)return Promise.resolve(false);
+      checking=new Promise(resolve=>{
+        const link=document.createElement('link'),url=new URL(release.marker,location.href);
+        url.searchParams.set('check',Date.now()+'-'+(++cycle));link.rel='stylesheet';link.href=url.href;
+        let done=false;
+        function finish(ok){
+          if(done)return;done=true;clearTimeout(timer);
+          const raw=ok?getComputedStyle(probe).getPropertyValue('--app-release-marker').trim().replace(/^["']|["']$/g,''):'';
+          link.remove();checking=null;
+          const [id,builtAt]=raw.split('|'),date=Date.parse(builtAt);
+          if(!id||!Number.isFinite(date)){
+            lastCheckResult=false;lastCheckedAt=Date.now();
+            nextProbe=Date.now()+Math.min(300000,5000*2**Math.min(checkFailures++,6));
+            setProblem('Could not check this version. Checking again automatically.',manual);resolve(false);return;
+          }
+          nextProbe=0;checkFailures=0;lastCheckResult=true;lastCheckedAt=Date.now();
+          if(id!==release.id&&date>currentTime){
+            if(pending?.id!==id){problem='';blockedUntil=0;dismissed='';}
+            pending={id,builtAt};toggle.textContent='Update available';
+            if(automatic&&!document.hidden&&(manual||Date.now()>=blockedUntil))refresh('auto');
+            else if(!automatic||problem){if(!panel.hidden||dismissed!==id)open();status.textContent=problem;}
+          }else{
+            pending=null;dismissed='';problem='';blockedUntil=0;refreshButton.hidden=true;toggle.textContent='Version';
+            if(!panel.hidden){open();status.textContent='Up to date';}
+          }
+          updateVersionLabel();
+          resolve(true);
+        }
+        const timer=setTimeout(()=>finish(false),5000);
+        link.onload=()=>finish(true);link.onerror=()=>finish(false);document.head.append(link);
+      });
+      return checking;
+    }
+    let retryTimer;
+    function retryAfterEdit(){
+      if(!pending||!automatic||!blockedUntil||navigating)return;
+      clearTimeout(retryTimer);
+      retryTimer=setTimeout(()=>{if(pending&&automatic&&!document.hidden)refresh('auto');},1200);
+    }
+    for(const event of ['click','focusout','compositionend','app:update-ready'])document.addEventListener(event,retryAfterEdit);
+    checkbox.onchange=()=>setAutoUpdate(checkbox.checked);
+    window.addEventListener('storage',event=>{
+      if(event.key!==preferenceKey)return;
+      automatic=development&&event.newValue!=='off';checkbox.checked=automatic;
+      if(automatic&&pending)refresh('auto');
+    });
+    toggle.onclick=()=>{if(!panel.hidden){open(false);return;}open();check(true);};
+    function dismiss(){dismissed=pending?.id||'check';open(false);}
+    shadowTray.querySelector('.dismiss').onclick=()=>{dismiss();toggle.focus({preventScroll:true});};
+    shadowTray.querySelector('.check').onclick=()=>check(true);
+    refreshButton.onclick=()=>refresh('manual');
+    panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss();toggle.focus({preventScroll:true});}});
+    window.AppUpdates={check:()=>check(true),refresh:()=>refresh('manual'),prepareRefresh,
+      prepareNativeHandoff:()=>{const {ok,message}=prepareRefresh('native');return {ok,reason:message};},
+      setAutoUpdate,get autoUpdate(){return automatic;},
+      version:Object.freeze({app:release.app,id:release.id,builtAt:release.builtAt,channel:release.channel||'stable'})};
+    window.addEventListener('focus',()=>check());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+    setInterval(()=>{if(!document.hidden)check();},30000);
+    check();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})({"id": "ee9c3c7e7b4d163bfa9684c150841be69757fbd8fe0be1c38a47a9905585e642", "builtAt": "2026-12-06T22:44:44.642Z", "app": "My Network", "channel": "development", "marker": "assets/my-network-version/release.css"});</script><!-- app-update:end --></body></html>

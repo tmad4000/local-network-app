@@ -10,3 +10,5 @@ entry-status.sqlite*
 /index.html
 /dating.html
 /all.html
+
+release.lock

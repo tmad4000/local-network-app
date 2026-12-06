@@ -79,9 +79,10 @@
     }
     const career=records.filter(row=>row.brief_rank).sort((a,b)=>a.brief_rank-b.brief_rank||a.id.localeCompare(b.id)).slice(0,3);
     const personal=records.filter(row=>row.profile_kind==='Personal update'&&row.observed_on).sort((a,b)=>b.observed_on.localeCompare(a.observed_on)||a.id.localeCompare(b.id))[0];
-    if(career.length||personal){
+    const context=records.filter(row=>!['Personal update','Professional detail'].includes(row.profile_kind));
+    if(career.length||personal||context.length){
       host.append(node('h2','Conversation brief'));
-      for(const [label,rows] of [['Career highlights',career],['Personal',personal?[personal]:[]]]){
+      for(const [label,rows] of [['Career highlights',career],['Personal',personal?[personal]:[]],...context.map(row=>[row.profile_kind,[row]])]){
         if(!rows.length)continue;
         const list=node('ul');
         for(const row of rows)list.append(fact(row));

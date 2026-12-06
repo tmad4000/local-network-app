@@ -1,0 +1,33 @@
+{
+  "synthetic": true,
+  "as_of": "2025-06-01",
+  "phases": [
+    {
+      "id": "capture",
+      "title": "Capture example records",
+      "status": "Complete",
+      "evidence": "The deterministic fixture generator produced the source events.",
+      "next": "Review a sample of source links.",
+      "owner": "Demo curator",
+      "ticket": "sample-1"
+    },
+    {
+      "id": "validate",
+      "title": "Validate the staged roster",
+      "status": "In review",
+      "evidence": "The staging fixture includes two observations requiring identity review.",
+      "next": "Review the two fictional identity candidates.",
+      "owner": "Demo reviewer",
+      "ticket": "sample-2"
+    },
+    {
+      "id": "release",
+      "title": "Publish the next sample batch",
+      "status": "Blocked",
+      "evidence": "The roster check remains open.",
+      "next": "Record an import receipt after validation.",
+      "owner": "Demo curator",
+      "ticket": "sample-3"
+    }
+  ]
+}

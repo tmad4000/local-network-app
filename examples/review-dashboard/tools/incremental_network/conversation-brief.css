@@ -1,0 +1,32 @@
+.person-page .brief-with-details {
+  margin: 12px 0 18px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+}
+.person-page #conversation-brief { margin: 0; padding: 16px clamp(14px,2vw,22px); }
+.person-page #brief-title { margin: 0 0 12px; font-size: 18px; font-weight: 550; }
+.brief-columns { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); gap: 14px 22px; }
+.person-page .brief-columns h3 { margin: 0 0 6px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.brief-columns ul { list-style: none; padding: 0; margin: 0; }
+.brief-columns li { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding-block: 3px; font-size: 14px; line-height: 1.4; }
+.brief-columns li span { font-weight: 500; }
+.brief-columns li small { display: block; font-size: 12px; color: var(--muted); }
+.brief-refs { flex-shrink: 0; }
+.brief-personal[hidden] { display: none; }
+.brief-personal [data-brief-family] { display: grid; gap: 3px; }
+.brief-personal strong { font-size: 14px; font-weight: 400; }
+.brief-personal .fh-speaker { display: none; }
+.brief-personal a, .brief-theme { font-size: 13px; }
+.brief-personal a { width: fit-content; color: var(--muted); }
+.brief-birthday { margin: 6px 0 0; font-size: 14px; }
+.person-page .brief-theme { margin: 10px 0 0; color: var(--muted); }
+.brief-with-details .fh { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 7px 7px; }
+.brief-with-details .fh > summary {
+  border-radius: 0 0 7px 7px; background: var(--panel);
+  color: var(--text); font-size: 14px; font-weight: 400;
+}
+.brief-with-details .fh > summary:hover { background: var(--bg); }
+.brief-with-details .fh[open] > summary { border-radius: 0; }
+
+.brief-context { display: grid; grid-template-columns: fit-content(10rem) minmax(0,1fr); gap: 4px 12px; margin: 10px 0 0; font-size: 14px; line-height: 1.45; }
+.brief-context dt { color: var(--muted); }
+.brief-context dd { margin: 0; }

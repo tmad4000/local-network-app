@@ -1,0 +1,7 @@
+.projects-table .group-origin{display:flex;align-items:baseline;gap:.55em;flex-wrap:wrap}
+.group-preview-trigger{appearance:none;border:0;padding:0;background:transparent;color:var(--ui-link,#275d79);font:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;text-align:left}
+.group-preview-trigger::before{content:'Group · ';color:var(--ui-secondary,#555);text-decoration:none}
+.projects-table .group-origin a{font-size:11px}
+.group-preview{position:fixed;z-index:1000;box-sizing:border-box;width:min(355px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:14px 16px;border:1px solid var(--ui-border,#cecac1);border-radius:10px;background:var(--ui-surface,#fff);color:var(--ui-text,#262823);box-shadow:0 6px 26px #171a2426;font-size:13px;line-height:1.4}
+.group-preview[hidden]{display:none}.group-preview-head,.group-preview-actions{display:flex;align-items:center;gap:10px}.group-preview-head h3{margin:0;flex:1;font-size:16px}.group-preview p{margin:9px 0;color:var(--ui-secondary,#525751)}
+.group-preview button{font:inherit;cursor:pointer}.group-preview-list{margin:8px 0;padding:0 0 0 18px;max-height:min(215px,34dvh);overflow:auto;overscroll-behavior:contain}.group-preview-list li{padding:2px 0;overflow-wrap:anywhere}.group-preview-actions{margin-top:11px;flex-wrap:wrap}.group-preview-actions a{margin-right:auto}.group-preview button:focus-visible,.group-preview-trigger:focus-visible,.group-preview-list:focus-visible{outline:2px solid currentColor;outline-offset:2px}

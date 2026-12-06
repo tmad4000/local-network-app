@@ -110,3 +110,7 @@ On a person's All findings view, a reviewed `Professional detail` or `Personal u
 Use the [profile and network review prompts](skills/ideaflow-network-workflow/references/profile-workflows.md) for extracting details, selecting a brief and reviewing its sources.
 
 Additional agent skills cover [network setup](skills/network-knowledge-setup/SKILL.md) and [evidence-backed network review](skills/ideaflow-network-workflow/SKILL.md), including the [curated prompt library](skills/ideaflow-network-workflow/references/prompt-library.md).
+
+### Catch-ups and connection context
+
+A reviewed `Catch-up` row needs a source line. Set `window_start` and `through` for a flexible window, only `through` for a firm date, or leave both blank. Optional `importance` runs from 1 to 3 and `minutes` accepts 5, 10, 15, 30 or 60. Only rows visible in the chosen projection reach its Catch-ups page. For profile context, use one of `How you met`, `Early connection`, `Introduced by`, `Introductions they made`, `Professional base`, `Lives in` or `Grew up in` with evidence on the specified line. Keep the wording as precise as the source.

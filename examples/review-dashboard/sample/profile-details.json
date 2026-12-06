@@ -1,0 +1,10 @@
+{
+  "demo-person-1": {
+    "conversation_brief_roles": [["Example Observatory", "Exhibit designer"]],
+    "structured_fields": [
+      {"kind":"professional_role","organization":"Example Observatory","role":"Exhibit designer","value":"Exhibit designer at Example Observatory","source":"Fictional exhibit team directory","as_of":"2025-05-12","start_date":"2023","url":"https://example.org/exhibits"},
+      {"kind":"professional_role","organization":"Example Garden","role":"Volunteer","value":"Volunteer at Example Garden","source":"Fictional volunteer roster","as_of":"2025-05-13","start_date":"2022","end_date":"2023","url":"https://example.org/garden"},
+      {"kind":"professional_base","value":"Example City","source":"Fictional team directory","as_of":"2025-05-12","url":"https://example.org/exhibits"}
+    ]
+  }
+}

@@ -37,7 +37,11 @@ def serve(root, view, port):
         def do_GET(self):
             if not self.local():return self.send(404,{})
             path=unquote(urlsplit(self.path).path)
-            if path in ('/','/index.html'):return self.send(200,page,'text/html; charset=utf-8')
+            if path in ('/','/index.html', '/'+view+'.html' if view!='ordinary' else '/index.html'):return self.send(200,page,'text/html; charset=utf-8')
+            stem = "Catch-ups" if view=="ordinary" else "Catch-ups-"+view
+            for name in (stem+".html", stem+"-designs.html"):
+                if path == "/"+name:
+                    return self.send(200,(root/name).read_bytes(),'text/html; charset=utf-8')
             if path=='/status':
                 with closing(sqlite3.connect(dbpath)) as db:
                     return self.send(200,{i:dict(status=s,revision=v) for i,s,v in db.execute('select * from decision') if i in ids})

@@ -1,0 +1,45 @@
+{
+  "synthetic": true,
+  "generated_at": "2025-06-01T10:00:00Z",
+  "issues": [
+    {
+      "id": "sample-1",
+      "title": "Create the source fixture",
+      "assignee": "Demo curator",
+      "status": "closed",
+      "priority": 1,
+      "issue_type": "task",
+      "labels": [
+        "fixture"
+      ]
+    },
+    {
+      "id": "sample-2",
+      "title": "Check two roster observations",
+      "assignee": "Demo reviewer",
+      "status": "open",
+      "priority": 1,
+      "issue_type": "task",
+      "dependencies": [
+        "sample-1"
+      ],
+      "labels": [
+        "review"
+      ]
+    },
+    {
+      "id": "sample-3",
+      "title": "Publish the next example batch",
+      "assignee": "Demo curator",
+      "status": "open",
+      "priority": 2,
+      "issue_type": "feature",
+      "dependencies": [
+        "sample-2"
+      ],
+      "labels": [
+        "publication"
+      ]
+    }
+  ]
+}

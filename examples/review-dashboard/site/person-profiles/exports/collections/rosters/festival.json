@@ -1,0 +1,1 @@
+{"schema_version":1,"id":"rosters/festival","name":"Imaginary festival planners","source_page":"Lists.html#list=festival","row_count":3,"columns":["person_id","name","role","basis","source_ids"],"records":[{"person_id":"demo-person-1","name":"Alex Example"},{"person_id":"demo-person-4","name":"Morgan Fiction"},{"person_id":"demo-person-6","name":"Taylor Test"}]}

@@ -1,0 +1,1 @@
+{"schema_version":1,"id":"rosters/workshop","name":"Imaginary workshop hosts","source_page":"Lists.html#list=workshop","row_count":2,"columns":["person_id","name","role","basis","source_ids"],"records":[{"person_id":"demo-person-1","name":"Alex Example"},{"person_id":"demo-person-3","name":"Casey Sample"}]}

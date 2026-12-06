@@ -1,0 +1,534 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Goals · My Network demo</title><style>:root{color-scheme:light dark;--ui-bg:#fbfaf6;--ui-text:#26352d;--ui-secondary:#53635a;--ui-surface:white;--ui-border:#ccd7ce;--ui-accent:#245e44}@media(prefers-color-scheme:dark){:root{--ui-bg:#161b18;--ui-text:#e5ebe6;--ui-secondary:#a9b8ad;--ui-surface:#222a25;--ui-border:#445249;--ui-accent:#a8d4b5}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,sans-serif;background:var(--ui-bg);color:var(--ui-text)}
+header,main,footer{max-width:1150px;margin:auto;padding:20px 24px}header{padding-bottom:0}h1{margin:0 0 8px}h2{font-size:22px;margin:0 0 8px}p{margin:8px 0}.muted,footer{color:var(--ui-secondary);font-size:13px}
+a{color:var(--ui-accent);text-underline-offset:3px}.browse-nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;border-bottom:1px solid var(--ui-border);padding-bottom:12px}.browse-nav a{font-size:14px;text-decoration:none}.browse-nav a[aria-current]{color:var(--ui-text);border-bottom:1px solid var(--ui-accent)}
+.browse-controls{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:16px 0}.browse-controls label{display:grid;gap:4px;min-width:160px;font-size:12px;color:var(--ui-secondary)}.browse-controls label:first-child{flex:1;min-width:230px}input,select,button{font:inherit;border:1px solid var(--ui-border);border-radius:5px;background:var(--ui-surface);color:var(--ui-text);padding:7px 9px}input{width:100%;min-width:0}.browse-controls button{padding:7px 10px;font-size:13px;cursor:pointer}
+[hidden]{display:none!important}.table-scroll{overflow-x:auto;border-block:1px solid var(--ui-border)}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}th,td{padding:10px 12px;border-bottom:1px solid var(--ui-border);vertical-align:top}th{font-size:12px;color:var(--ui-secondary);font-weight:500;background:var(--ui-surface)}th:first-child,td:first-child{padding-left:4px}tbody tr:last-child td{border-bottom:0}td small{display:block;color:var(--ui-secondary);font-size:12px;margin-top:3px}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}caption{text-align:left;font-size:13px;color:var(--ui-secondary);padding:8px 0}
+.person-detail{border:1px solid var(--ui-border);border-radius:8px;background:var(--ui-surface);padding:20px;margin:16px 0}.person-detail:focus{outline:none}.detail-links{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 0}.facts{display:flex;gap:20px;flex-wrap:wrap;margin:12px 0}.facts div{min-width:110px}.facts dt{font-size:12px;color:var(--ui-secondary)}.facts dd{margin:2px 0;font-variant-numeric:tabular-nums}.identity{font:12px/1.5 ui-monospace,monospace;color:var(--ui-secondary)}.section-heading{margin-top:28px}.scope-note{max-width:85ch}.empty{padding:20px 0;color:var(--ui-secondary)}.back-link{display:inline-block;margin-bottom:12px}details{font-size:13px;margin:12px 0}summary{cursor:pointer}footer{border-top:1px solid var(--ui-border);margin-top:20px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
+@media(max-width:650px){header,main,footer{padding:16px}.browse-controls{gap:10px}.browse-controls label{min-width:130px;flex:1}.browse-controls label:first-child{flex-basis:100%}.optional-column{display:none}td,th{padding:9px 8px}.person-detail{padding:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.goal-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0}.goal-tools button{font-size:13px;cursor:pointer}.goal-tools p{flex-basis:100%;margin:0}.goal-jumps{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0;font-size:13px}.goals-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.goal-card{min-width:0;border:1px solid var(--ui-border);background:var(--ui-surface);border-radius:8px;padding:18px;scroll-margin-top:90px}.goal-card h2{font-size:20px}.goal-outcome{font-size:14px}.goal-evidence{border-block:1px solid var(--ui-border);padding:10px 0;margin:14px 0;font-size:14px}.goal-evidence h3{font-size:12px;color:var(--ui-secondary);margin:0;font-weight:500}.goal-evidence .detail-links{gap:6px 14px;margin-top:8px;font-size:13px}.goal-next{font-size:14px}.goal-controls{display:grid;grid-template-columns:1fr;gap:9px;margin-top:14px}.goal-controls label{display:grid;gap:4px;font-size:12px;color:var(--ui-secondary)}.goal-controls select,.goal-controls textarea{font-size:14px;line-height:1.4}.goal-controls textarea{font-family:inherit;resize:vertical;border:1px solid var(--ui-border);border-radius:5px;padding:7px 9px;width:100%;color:var(--ui-text);background:var(--ui-surface)}.goal-controls button{justify-self:start;cursor:pointer;font-size:13px}.goal-explanation{border-top:1px solid var(--ui-border);padding-top:14px;margin:24px 0 0;max-width:85ch}.goal-explanation h2{font-size:18px}
+@media(max-width:800px){.goals-grid{grid-template-columns:1fr}.goal-card{scroll-margin-top:12px}}
+</style></head><body>
+<header><a href="index.html">Project index</a><h1>Goals</h1><p>Review example goals and your next steps.</p><nav class="browse-nav" aria-label="Browse network"><a href="Review.html">Findings</a><a href="People.html">People</a><a href="Lists.html">Lists and networks</a><a href="Goals.html" aria-current="page">Goals</a><a href="Projects.html">Projects &amp; ideas</a><a href="Integration.html">Integration</a></nav></header>
+<main id="main"><p><a href="Catch-ups.html">Catch-ups</a></p><p><a href="design/Catch-up%20studio.html">Catch-up prompts</a> <small>Prototype</small></p><p id="goal-summary" aria-live="polite"></p><div class="goal-tools"><button id="download-goals">Download goals</button>
+<button id="load-goals">Load saved goals</button><input type="file" id="goal-file" accept="application/json,.json" hidden>
+<p id="goal-storage" class="muted" aria-live="polite"></p></div><div id="goals" class="goals-grid shortlist-page"></div><style>.shortlist-page {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.shortlist-page .goal-card{min-width:0;margin:0}
+.shortlist-page .goal-secondary{padding:10px 14px}
+.shortlist-page .goal-secondary>summary{cursor:pointer;list-style-position:inside;font-weight:600}
+.shortlist-page .goal-secondary>summary .goal-status{margin-left:8px;font-size:12px;font-weight:400}
+.shortlist-items{list-style:none;padding:0;margin:0}
+.shortlist-items li{padding:8px 0;border-bottom:1px solid var(--ui-border,#d8dce0)}
+.shortlist-items strong,.shortlist-items small,.shortlist-items li>a{display:block}
+.shortlist-items small{color:var(--ui-secondary,#647181);font-size:13px}
+.shortlist-items p,.shortlist-page details>p{margin:4px 0;font-size:14px}
+.goal-shortlist details{margin:8px 0}
+.goal-shortlist summary,.goal-backup summary{cursor:pointer}
+.goal-shortlist form{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:8px 0}
+.goal-shortlist form label{display:grid}
+.goal-shortlist button{margin:2px 4px 2px 0}
+.goal-shortlist .draft-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto}
+#shortlist-notice:empty{display:none}
+.goal-backup{margin:18px 0}
+@media(max-width:720px){.shortlist-page{grid-template-columns:minmax(0,1fr)}}
+</style><script>(() => {
+  let data, started = false;
+  const element = (tag, text) => { const node = document.createElement(tag); if(text)node.textContent=text;return node; };
+  const key = 'my-network-owner-shortlist-v1';
+  let choices = {added:[],removed:[]};
+  const link = (title, url) => {
+    const a = element('a',title); a.href=url; return a;
+  };
+  function save(update) {
+    try { localStorage.setItem(key,JSON.stringify(update));choices=update; render(); }
+    catch { document.getElementById('shortlist-notice').textContent='This browser could not save your change.'; }
+  }
+  function button(title,action) {
+    const b=element('button',title);b.type='button';b.addEventListener('click',action);return b;
+  }
+  function add(name) {
+    name=name.trim().slice(0,120);if(!name)return;
+    const current=[...data.nominations,...choices.added].find(n=>n.name.toLocaleLowerCase()===name.toLocaleLowerCase());
+    if(current){save({...choices,removed:choices.removed.filter(id=>id!==current.id)});return;}
+    const today=new Date(), date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+    save({...choices,added:[...choices.added,{id:crypto.randomUUID(),name,date,source:'Your selection'}]});
+  }
+  function detail(title) {
+    const d=element('details');d.append(element('summary',title));return d;
+  }
+  function life(target) {
+    target.replaceChildren();
+    const selected=[...data.nominations,...choices.added].filter(n=>!choices.removed.includes(n.id));
+    if(!selected.length)target.append(element('p','No current nominations.'));
+    const list=element('ul');list.className='shortlist-items';
+    for(const n of selected){
+      const item=element('li');item.append(element('strong',n.name),element('small',n.source+' · '+n.date));
+      if(n.note)item.append(element('p',n.note));
+      if(n.evidence){const evidence=detail('Nomination source');evidence.append(element('p',n.evidence));item.append(evidence);}
+      list.append(item);
+    }
+    target.append(list);
+    const edit=detail('Edit shortlist');
+    const form=element('form'),label=element('label','Name'),input=element('input');
+    input.maxLength=120;input.required=true;label.append(input);form.append(label);
+    const submit=element('button','Add person');submit.type='submit';form.append(submit);
+    form.onsubmit=e=>{e.preventDefault();add(input.value);};edit.append(form);
+    for(const n of selected)edit.append(button('Remove '+n.name,()=>save({...choices,removed:[...choices.removed,n.id]})));
+    target.append(edit);
+    const status=element('p');status.id='shortlist-notice';status.setAttribute('role','status');target.append(status);
+    if(data.historical.length){
+      const older=detail('Earlier leads ('+data.historical.length+')');
+      older.append(element('p','Historical conversations. Current interest and availability are unverified.'));
+      const list=element('ul');list.className='shortlist-items';
+      for(const r of data.historical){
+        const li=element('li');li.append(element('strong',r.name),link('Reviewed exchange · '+r.date,r.url));
+        list.append(li);
+      }
+      older.append(list);target.append(older);
+    }
+  }
+  function draftRow(r) {
+    const li=element('li');li.append(element('strong',r.title),element('small',r.source+' · '+r.date+' · '+r.status));
+    if(r.note)li.append(element('p',r.note));
+    const d=detail('Read draft');const body=element('p',r.body.trim());body.className='draft-text';d.append(body,link('Open original in Gmail',r.source_url));
+    if(r.outcome_url)d.append(document.createTextNode(' · '),link('View outcome in Gmail',r.outcome_url));li.append(d);return li;
+  }
+  function drafts(target) {
+    target.replaceChildren();
+    const pending=data.drafts.filter(r=>r.status!=='Introduction confirmed');
+    const list=element('ul');list.className='shortlist-items';for(const r of pending)list.append(draftRow(r));target.append(list);
+    if(!pending.length)target.append(element('p','No verified drafts awaiting an outcome.'));
+    const completed=data.drafts.filter(r=>r.status==='Introduction confirmed');
+    if(completed.length){
+      const d=detail('Confirmed introductions ('+completed.length+')'),l=element('ul');l.className='shortlist-items';
+      for(const r of completed)l.append(draftRow(r));d.append(l);target.append(d);
+    }
+  }
+  function download(type) {
+    const nominees=[...data.nominations,...choices.added].filter(n=>!choices.removed.includes(n.id));
+    const payload={version:1,exported_at:new Date().toISOString(),nominations:nominees,historical_leads:data.historical,drafts:data.drafts};
+    let text=JSON.stringify(payload,null,2)+'\n',mime='application/json';
+    if(type==='csv'){
+      const columns=['list','name','date','status','source','context','text','original_url','outcome_url'];
+      const rows=[
+        ...nominees.map(n=>['Nominations',n.name,n.date,'Nominated',n.source,n.note,n.evidence,'','']),
+        ...data.historical.map(r=>['Earlier leads',r.name,r.date,'Historical lead','WhatsApp','','',r.url,'']),
+        ...data.drafts.map(r=>['Introduction drafts',r.title,r.date,r.status,r.source,r.note,r.body,r.source_url,r.outcome_url])
+      ];
+      const field=value=>{let cell=String(value??'');if(/^\s*[=+@-]/.test(cell))cell="'"+cell;return '"'+cell.replaceAll('"','""')+'"';};
+      text=[columns,...rows].map(row=>row.map(field).join(',')).join('\r\n')+'\r\n';mime='text/csv;charset=utf-8';
+    }
+    const url=URL.createObjectURL(new Blob([text],{type:mime})),a=element('a');
+    a.href=url;a.download='my-private-goal-shortlists.'+type;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function exportsFor(grid){
+    if(document.getElementById('private-shortlist-exports'))return;
+    const section=detail('Download private shortlists');section.id='private-shortlist-exports';section.className='goal-backup';
+    section.append(button('Download CSV',()=>download('csv')),button('Download JSON',()=>download('json')));
+    grid.after(section);
+  }
+  function render(){
+    const grid=document.getElementById('goals'),lifeList=document.getElementById('shortlist-life-mate'),draftList=document.getElementById('shortlist-introductions');
+    if(!grid||!lifeList||!draftList)return;
+    if(data){life(lifeList);drafts(draftList);exportsFor(grid);return;}
+    if(started||location.protocol!=='file:'||!grid.dataset.ownerSource)return;
+    started=true;
+    try {const prior=JSON.parse(localStorage.getItem(key));if(prior && Array.isArray(prior.added) && Array.isArray(prior.removed))choices=prior;}catch{}
+    document.addEventListener('my-network-owner-goals',e=>{data=e.detail;render();},{once:true});
+    const script=document.createElement('script');script.src=grid.dataset.ownerSource;document.head.append(script);
+  }
+  window.renderOwnerGoalShortlists=render;
+})();
+</script></main><footer>Fictional demonstration · <a href="design.html">Data boundaries</a></footer><script id="browse-data" type="application/json">{"goals": [{"id": "introductions", "title": "Follow up on introductions", "outcome": "Review an offered introduction and check its recorded stage.", "coverage": "40 fictional connection findings are available for review.", "next_step": "Record the next action you choose after reviewing its evidence.", "links": [{"label": "Review evidence", "href": "Review.html#category=introductions"}, {"label": "Browse people", "href": "People.html"}]}, {"id": "reconnect", "title": "Reconnect with a collaborator", "outcome": "Read the evidence for one fictional reconnect candidate.", "coverage": "3 fictional reconnect candidates are available for review.", "next_step": "Record the next action you choose after reviewing its evidence.", "links": [{"label": "Review evidence", "href": "Review.html#view=relationships"}, {"label": "Browse people", "href": "People.html"}]}, {"id": "workshops", "title": "Organize the workshop", "outcome": "Choose one task and check who accepted it.", "coverage": "40 fictional task findings are available for review.", "next_step": "Record the next action you choose after reviewing its evidence.", "links": [{"label": "Review evidence", "href": "Review.html#category=actions"}, {"label": "Browse people", "href": "People.html"}]}, {"id": "resources", "title": "Collect project resources", "outcome": "Choose a resource and check when it was shared.", "coverage": "40 fictional resource findings are available for review.", "next_step": "Record the next action you choose after reviewing its evidence.", "links": [{"label": "Review evidence", "href": "Review.html#category=reference"}, {"label": "Browse people", "href": "People.html"}]}, {"id": "offers", "title": "Review available help", "outcome": "Check whether anyone accepted an offer.", "coverage": "40 fictional offer findings are available for review.", "next_step": "Record the next action you choose after reviewing its evidence.", "links": [{"label": "Review evidence", "href": "Review.html#category=offers"}, {"label": "Browse people", "href": "People.html"}]}, {"id": "questions", "title": "Answer an open request", "outcome": "Check who made the request and who can respond.", "coverage": "40 fictional ask findings are available for review.", "next_step": "Record the next action you choose after reviewing its evidence.", "links": [{"label": "Review evidence", "href": "Review.html#category=actions"}, {"label": "Browse people", "href": "People.html"}]}]}</script><script>'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('browse-data').textContent);
+const goalIds = new Set(data.goals.map(g => g.id));
+const states = {unrecorded:'Not recorded',reviewing:'Reviewing evidence',next_step:'Next step chosen',acting:'Following through',paused:'Paused',satisfied:'Satisfied for now'};
+const storageKey = data.storage_key || 'fictional-network-goals-v1';
+let records = {};
+let stored = true;
+let unsavedGoals = false;
+function el(tag,text,cls) {const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+function a(text,href) {const n=el('a',text);n.href=href;return n;}
+function validPackage(value) {
+  if(!value||value.schema_version!==1||!Array.isArray(value.entries)||value.entries.length>goalIds.size)throw Error('Invalid goal package');
+  const next={};
+  for(const row of value.entries) {
+    if(!row||!goalIds.has(row.goal_id)||Object.hasOwn(next,row.goal_id)||!Object.hasOwn(states,row.status)||typeof row.next_action!=='string'||row.next_action.length>2000||typeof row.updated_at!=='string'||!Number.isFinite(Date.parse(row.updated_at)))throw Error('Invalid goal entry');
+    next[row.goal_id]={status:row.status,next_action:row.next_action,updated_at:row.updated_at};
+  }
+  return next;
+}
+function packageGoals() {return {schema_version:1,exported_at:new Date().toISOString(),kind:'user_recorded_goal_progress',entries:Object.entries(records).map(([goal_id,row])=>({goal_id,...row}))};}
+function showStorage(message) {$('goal-storage').textContent=message;}
+function persist() {
+  const value=JSON.stringify(packageGoals());
+  try {localStorage.setItem(storageKey,value);stored=localStorage.getItem(storageKey)===value;}catch{stored=false;}
+  unsavedGoals=!stored;
+  showStorage(stored?'Saved locally · download for backup.':'Browser storage is unavailable. Your edits remain in this open page; download a copy before closing.');
+}
+try {const saved=localStorage.getItem(storageKey);if(saved)records=validPackage(JSON.parse(saved));}catch{stored=false;}
+function saveGoal(id) {
+  if(!goalIds.has(id))return;
+  const status=$('status-'+id).value,next_action=$('next-'+id).value.trim();
+  if(!Object.hasOwn(states,status)||next_action.length>2000)return;
+  records[id]={status,next_action,updated_at:new Date().toISOString()};
+  persist();if(stored)$('next-'+id).value=next_action;updateReceipt(id);updateSummary();
+}
+function updateReceipt(id) {
+  const row=records[id];
+  $('goal-status-'+id).textContent=states[row?.status||'unrecorded'];
+  $('goal-note-'+id).textContent=row?.next_action||'';
+  $('goal-note-'+id).hidden=!row?.next_action;
+  $('goal-status-'+id).hidden=!row||row.status==='unrecorded';
+  $('goal-note-'+id).title=row?.next_action||'No next step recorded';
+  $('saved-'+id).textContent=row?'Your assessment: '+states[row.status]+' · saved '+new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Los_Angeles'}).format(new Date(row.updated_at))+' PT':'No personal progress recorded yet.';
+}
+function updateSummary() {
+  const recorded=Object.values(records).filter(row=>row.status!=='unrecorded'||row.next_action).length;
+  const active=Object.values(records).filter(r=>['reviewing','next_step','acting'].includes(r.status)).length,satisfied=Object.values(records).filter(r=>r.status==='satisfied').length;
+  $('goal-summary').textContent=recorded ? recorded+' of '+data.goals.length+' goals tracked · '+active+' in progress · '+satisfied+' satisfied' : '';
+}
+function matchList(links) {
+  const list=el('ul');
+  for(const link of links) {
+    const item=el('li');
+    item.append(a(link.label,link.href));
+    list.append(item);
+  }
+  return links.length ? list : el('p','No matching evidence in this sample.','muted');
+}
+function goalEvidence(goal) {
+  const evidence=el('details',undefined,'goal-evidence');
+  const count=goal.match_count;
+  evidence.append(el('summary', Number.isInteger(count) ? 'Reviewed matches · '+count.toLocaleString() : 'Evidence available'));
+  if(goal.coverage)evidence.append(el('p',goal.coverage));
+  if(goal.limit)evidence.append(el('p',goal.limit,'muted'));
+  for(const section of goal.sections || []) {
+    const label=section.label+' · '+section.links.length.toLocaleString();
+    if(!section.links.length) {
+      evidence.append(el('p',label,'muted'));
+      continue;
+    }
+    const disclosure=el('details');
+    disclosure.append(el('summary',label),matchList(section.links));
+    evidence.append(disclosure);
+  }
+  if(goal.links?.length || !goal.sections?.length)evidence.append(matchList(goal.links || []));
+  return evidence;
+}
+function render() {
+  const target=$('goals');target.replaceChildren();
+  const primary=['life-mate','introductions'];
+  const featured=primary.map(id=>data.goals.find(goal=>goal.id===id)).filter(Boolean);
+  const secondary=data.goals.filter(goal=>!primary.includes(goal.id));
+  const groups=[
+    ['', featured],
+    ['Review past conversations', secondary.filter(goal=>goal.tracking && goal.tracking!=='Ongoing')],
+    ['Ongoing goals', secondary.filter(goal=>goal.tracking==='Ongoing')],
+    ['', secondary.filter(goal=>!goal.tracking)]
+  ];
+  for(const [title, goals] of groups) {
+    if(title && goals.length) {
+      const heading=el('h2',title);
+      heading.setAttribute('style','grid-column:1 / -1');
+      target.append(heading);
+    }
+    for(const goal of goals) renderGoal(target,goal,primary.includes(goal.id));
+  }
+  updateSummary();
+  globalThis.renderOwnerGoalShortlists?.();
+}
+function renderGoal(target,goal,first) {
+    const card=el(first?'section':'details',undefined,first?'goal-card':'goal-card goal-secondary');card.id=goal.id;
+    const heading=el(first?'div':'summary',undefined,'goal-heading'),badge=el('span',undefined,'goal-status');badge.id='goal-status-'+goal.id;
+    const title={'life-mate':'Life-mate candidates','introductions':'Recovered introduction drafts'}[goal.id]||goal.title;
+    heading.append(el(first?'h2':'span',title),badge);card.append(heading);
+    if(first){
+      const shortlist=el('div',undefined,'goal-shortlist');shortlist.id='shortlist-'+goal.id;
+      shortlist.append(el('p','Open your local Goals page to view this private list.','muted'));card.append(shortlist);
+    }
+    const preview=el('p',undefined,'goal-note-preview');preview.id='goal-note-'+goal.id;card.append(preview);
+    const evidenceDetails=el('details',undefined,'goal-more');evidenceDetails.append(el('summary','Evidence & suggested next step'),el('p',goal.outcome,'goal-outcome'));
+    evidenceDetails.append(goalEvidence(goal));
+    evidenceDetails.append(el('p','Suggested next step · '+goal.next_step,'goal-next'));card.append(evidenceDetails);
+    const edit=el('details',undefined,'goal-edit');edit.append(el('summary','Update my progress'));
+    const controls=el('div',undefined,'goal-controls');
+    const statusLabel=el('label','Your status'),select=el('select');select.id='status-'+goal.id;
+    for(const [key,label] of Object.entries(states)){const option=el('option',label);option.value=key;select.append(option);}select.value=records[goal.id]?.status||'unrecorded';statusLabel.append(select);
+    const noteLabel=el('label','Your next step or outcome note'),note=el('textarea');note.id='next-'+goal.id;note.rows=2;note.maxLength=2000;note.value=records[goal.id]?.next_action||'';note.placeholder='A decision, person to review, or next action you choose';noteLabel.append(note);
+    const save=el('button','Save my progress');save.type='button';save.addEventListener('click',()=>saveGoal(goal.id));controls.append(statusLabel,noteLabel,save);edit.append(controls);
+    const receipt=el('p',undefined,'muted');receipt.id='saved-'+goal.id;receipt.setAttribute('aria-live','polite');edit.append(receipt);card.append(edit);target.append(card);updateReceipt(goal.id);
+}
+$('download-goals').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(packageGoals(),null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),link=a('Download',url);link.download='my-network-personal-goals.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),500);
+});
+$('load-goals').addEventListener('click',()=>$('goal-file').click());
+$('goal-file').addEventListener('change',async event=>{
+  const file=event.target.files[0];if(!file)return;
+  try {if(file.size>50000)throw Error('Too large');const next=validPackage(JSON.parse(await file.text()));records=next;persist();render();showStorage((stored?'Loaded and saved in this browser.':'Loaded in this page; browser storage is unavailable.')+' Download a copy before closing if needed.');}
+  catch{showStorage('That file could not be loaded. Your existing goal notes are unchanged.');}
+  finally{event.target.value='';}
+});
+render();
+showStorage(stored?'Personal progress · saved in this browser. Source findings unchanged.':'Saved notes could not be read. Save your changes, then use Download goals to keep a copy.');
+
+globalThis.addEventListener?.('app:before-refresh', event => {
+  const edited = data.goals.some(({id}) =>
+    $('status-'+id).value !== (records[id]?.status || 'unrecorded') ||
+    $('next-'+id).value !== (records[id]?.next_action || '')
+  );
+  if (edited) {
+    event.preventDefault();
+    event.detail.message = 'Save your goal edits before refreshing.';
+  } else if(unsavedGoals) {
+    event.preventDefault();
+    event.detail.message = 'These goal notes exist only in this window. Keep it open and save your notes before updating.';
+  } else {
+    for(const {id} of data.goals)event.detail.preserve?.($('next-'+id));
+  }
+});
+</script><!-- app-update:start --><script>(function installAppUpdates(release) {
+  if (window.AppUpdates) return;
+  function mount() {
+    const time = value => new Intl.DateTimeFormat(undefined, {
+      month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit', second:'2-digit', timeZoneName:'short'
+    }).format(new Date(value));
+    const currentTime = Date.parse(release.builtAt);
+    const development = release.channel === 'development';
+    const detailedVersion = release.app === 'Knowledge Progress page';
+    const preferenceKey = 'development-auto-update:' + release.app;
+    const attemptKey = preferenceKey + ':attempt:' + location.pathname + location.search;
+    let automatic = development;
+    try { automatic = development && localStorage.getItem(preferenceKey) !== 'off'; } catch {}
+
+    const host = document.createElement('div');
+    host.setAttribute('data-app-version-control', '');
+    if(detailedVersion)host.setAttribute('data-version-detail','');
+    const shadow = host.attachShadow({mode:'open'});
+    shadow.innerHTML = `<style>
+      :host{display:inline-flex;align-items:center;font:12px/1.4 system-ui;color:CanvasText;color-scheme:light dark;z-index:5}
+      :host([data-floating]){position:fixed;right:10px;bottom:9px}
+      button{font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,CanvasText 24%,transparent);border-radius:6px;background:Canvas;padding:4px 9px}
+      button:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+      .version{white-space:nowrap;color:color-mix(in srgb,CanvasText 80%,Canvas)}
+      :host([data-version-detail]) .version{white-space:normal;font-size:10px;line-height:1.35;text-align:left;max-width:calc(100vw - 28px)}
+      .notice{margin:0;position:fixed;inset:auto 16px 16px auto;z-index:2147483645;width:max-content;min-width:208px;max-width:calc(100vw - 36px);box-sizing:border-box;border:1px solid color-mix(in srgb,CanvasText 22%,transparent);background:Canvas;color:CanvasText;border-radius:10px;box-shadow:0 4px 18px #0002;padding:12px 14px;text-align:left;letter-spacing:normal;text-transform:none;font:13px/1.45 system-ui}
+      .notice[hidden]{display:none}.dismiss{position:absolute;top:7px;right:8px;border:0;background:transparent;padding:2px 6px;font-size:16px}
+      strong{display:block;padding-right:24px}.summary,.status{margin:3px 0;color:color-mix(in srgb,CanvasText 78%,Canvas)}.status:empty{display:none}
+      .preference{display:flex;align-items:center;gap:6px;margin-top:8px}.preference[hidden],.primary[hidden]{display:none}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.primary{background:CanvasText;color:Canvas;border-color:CanvasText}
+    </style><button class="version" aria-haspopup="dialog" aria-expanded="false">Version</button>
+      <section class="notice" role="dialog" aria-label="App version" hidden><button class="dismiss" aria-label="Dismiss version notice">×</button>
+      <strong></strong><div class="summary"></div><div class="status" role="status"></div><label class="preference" hidden><input type="checkbox" class="auto">Auto-update development builds</label><div class="actions"><button class="primary" hidden>Refresh</button><button class="check">Check for updates</button></div></section>`;
+    const toggle=shadow.querySelector('.version'), panel=shadow.querySelector('.notice'), summary=shadow.querySelector('.summary'), status=shadow.querySelector('.status');
+    const slot=document.querySelector('[data-app-version-slot]') || document.querySelector('body > header, body > nav');
+    if (!slot) host.setAttribute('data-floating','');
+    (slot || document.body).append(host);
+    // A body-level host keeps update notices visible even in a full-screen or map-only view.
+    const tray=document.createElement('div');
+    tray.setAttribute('data-app-version-tray','');
+    tray.style.cssText='position:fixed;z-index:2147483645;inset:auto 0 0 auto;color-scheme:light dark';
+    const shadowTray=tray.attachShadow({mode:'open'});
+    shadowTray.append(shadow.querySelector('style').cloneNode(true),panel);
+    document.body.append(tray);
+    const probe=document.createElement('i');probe.hidden=true;probe.setAttribute('data-app-release-probe','');
+    document.body.append(probe);
+    const preference=shadowTray.querySelector('.preference'), checkbox=shadowTray.querySelector('.auto');
+    const refreshButton=shadowTray.querySelector('.primary');
+    preference.hidden=!development;
+    checkbox.checked=automatic;
+    let pending=null, checking=null, dismissed='', cycle=0, navigating=false, composing=false;
+    let checkFailures=0, nextProbe=0, problem='', blockedUntil=0;
+    let lastCheckResult=null,lastCheckedAt=null;
+    const edited=new Set();
+    function track(event) {
+      const el=event.target;
+      if(el.matches?.('textarea,input,[contenteditable]:not([contenteditable=false])'))edited.add(el);
+    }
+    document.addEventListener('input',track,true);
+    document.addEventListener('compositionstart',()=>{composing=true;},true);
+    document.addEventListener('compositionend',()=>{composing=false;},true);
+    toggle.title='Current version · '+time(release.builtAt);
+    function buildLabel(now=Date.now()) {
+      const minutes=Math.max(0,Math.floor((now-currentTime)/60000));
+      const state=pending?'Update ready':lastCheckResult===true?'Current':lastCheckResult===false?'Check failed':'Checking';
+      return 'Build '+release.id.slice(0,8)+' · '+state+' · built '+minutes+'m ago';
+    }
+    function updateVersionLabel(){
+      if(!detailedVersion)return;
+      toggle.textContent=buildLabel();
+      toggle.title='Displayed build '+release.id+' · '+time(release.builtAt)+(lastCheckedAt?' · Last update check '+time(lastCheckedAt):' · Update check pending')+(pending?' · Refresh available':'');
+      toggle.setAttribute('aria-label',toggle.textContent+'. Open build details and refresh controls.');
+    }
+    updateVersionLabel();
+    if(detailedVersion)setInterval(updateVersionLabel,60000);
+    function open(show=true) {
+      panel.hidden=!show;toggle.setAttribute('aria-expanded',String(show));
+      if(show){
+        shadowTray.querySelector('strong').textContent=pending?'Update available':release.app+' version';
+        summary.textContent=detailedVersion?(pending?'New build ':'Displayed build ')+(pending||release).id.slice(0,8)+' · '+time((pending||release).builtAt):(pending?'New version · ':'Current version · ')+time((pending||release).builtAt);
+        refreshButton.hidden=!(pending||problem);
+      }
+    }
+    function setProblem(message,notify=false){
+      problem=message;status.textContent=message;updateVersionLabel();
+      refreshButton.hidden=!(pending||problem);
+      if(notify && dismissed!==(pending?.id||'check'))open();
+    }
+    function prepareRefresh(origin='manual'){
+      if(composing)return {ok:false,message:'Finish composing text before updating.'};
+      if(document.querySelector('dialog[open]'))return {ok:false,message:'Finish or close the open dialog before updating.'};
+      const preserved=new Set();
+      const detail={origin,message:'',preserve:element=>{if(element)preserved.add(element);}};
+      let handlerFailed=false;
+      const onError=()=>{handlerFailed=true;};
+      window.addEventListener('error',onError);
+      let proceed;
+      try { proceed=window.dispatchEvent(new CustomEvent('app:before-refresh',{cancelable:true,detail})); }
+      finally { window.removeEventListener('error',onError); }
+      if(!proceed||handlerFailed)return {ok:false,message:detail.message||'Your current view could not be saved. Keep this window open.'};
+      for(const field of edited){
+        if(!field.isConnected){edited.delete(field);continue;}
+        if(preserved.has(field))continue;
+        if(field.isContentEditable || field.matches('textarea,input:not([type]),input:is([type=text],[type=email],[type=tel],[type=url],[type=number],[type=password],[type=date],[type=datetime-local],[type=file])') && field.value!==field.defaultValue){
+          return {ok:false,message:'Finish or save the edited field before updating.'};
+        }
+      }
+      try{
+        const containers=[];
+        for(const el of document.querySelectorAll('[id]')){
+          if(el.scrollTop||el.scrollLeft)containers.push([el.id,el.scrollLeft,el.scrollTop]);
+        }
+        const expanded=Array.from(document.querySelectorAll('details[id]'),el=>[el.id,el.open]);
+        const searches=Array.from(document.querySelectorAll('input[type=search][id]'),el=>[el.id,el.value]);
+        const focus=document.activeElement?.id;
+        history.replaceState({...history.state,appReleaseView:{route:location.href,x:scrollX,y:scrollY,containers,expanded,searches,focus,coverageDefaultVersion:detailedVersion?1:undefined}},'');
+      }catch{return {ok:false,message:'Could not preserve your position. Keep this window open and retry.'};}
+      return {ok:true,message:''};
+    }
+    const savedView=history.state?.appReleaseView;
+    if(savedView?.route===location.href){
+      const restore=()=>{
+        for(const [id,value] of savedView.searches||[]){
+          const el=document.getElementById(id);
+          if(el?.matches('input[type=search]') && el.value!==value){
+            el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+          }
+        }
+        for(const [id,expanded] of savedView.expanded||[]){
+          const el=document.getElementById(id);if(el?.matches('details'))el.open=detailedVersion&&id==='review-coverage'&&savedView.coverageDefaultVersion!==1?true:expanded;
+        }
+        for(const [id,x,y] of savedView.containers||[]){
+          const el=document.getElementById(id);if(el){el.scrollLeft=x;el.scrollTop=y;}
+        }
+        if(savedView.focus)document.getElementById(savedView.focus)?.focus({preventScroll:true});
+        window.scrollTo(savedView.x,savedView.y);
+        try{const {appReleaseView,...rest}=history.state||{};history.replaceState(rest,'');}catch{}
+      };
+      if(document.readyState==='complete')requestAnimationFrame(restore);
+      else window.addEventListener('load',()=>requestAnimationFrame(restore),{once:true});
+    }
+    function refresh(origin='manual'){
+      if(navigating)return false;
+      if(origin==='auto'&&(!automatic||!pending||document.hidden||window.__markTreeNativeHandoff===true))return false;
+      if(origin==='auto'){
+        try{
+          if(sessionStorage.getItem(attemptKey)===pending.id){
+            setProblem('The installed page still reports the previous build. Refresh when the new page is ready.',true);
+            return false;
+          }
+        }catch{setProblem('Automatic updating needs tab storage to prevent repeated reloads. Refresh manually.',true);return false;}
+      }
+      const decision=prepareRefresh(origin);
+      if(!decision.ok){blockedUntil=Date.now()+15000;setProblem(decision.message,true);return false;}
+      if(pending){
+        try{sessionStorage.setItem(attemptKey,pending.id);}
+        catch{if(origin==='auto'){setProblem('Could not record this update attempt. Refresh manually.',true);return false;}}
+      }
+      navigating=true;
+      try{location.reload();}
+      catch{navigating=false;setProblem('The page could not reload. Try Refresh again.',true);return false;}
+      setTimeout(()=>{
+        if(navigating){navigating=false;setProblem('The reload did not finish. Your current view is still open.',true);}
+      },8000);
+      return true;
+    }
+    function setAutoUpdate(value){
+      automatic=development&&Boolean(value);
+      checkbox.checked=automatic;
+      try{localStorage.setItem(preferenceKey,automatic?'on':'off');}
+      catch{status.textContent='This preference applies to this window.';}
+      if(pending&&automatic){blockedUntil=0;refresh('auto');}
+      return automatic;
+    }
+    function check(manual=false){
+      if(navigating)return Promise.resolve(false);
+      if(manual){open();status.textContent='Checking…';}
+      if(checking)return checking;
+      if(!manual&&Date.now()<nextProbe)return Promise.resolve(false);
+      checking=new Promise(resolve=>{
+        const link=document.createElement('link'),url=new URL(release.marker,location.href);
+        url.searchParams.set('check',Date.now()+'-'+(++cycle));link.rel='stylesheet';link.href=url.href;
+        let done=false;
+        function finish(ok){
+          if(done)return;done=true;clearTimeout(timer);
+          const raw=ok?getComputedStyle(probe).getPropertyValue('--app-release-marker').trim().replace(/^["']|["']$/g,''):'';
+          link.remove();checking=null;
+          const [id,builtAt]=raw.split('|'),date=Date.parse(builtAt);
+          if(!id||!Number.isFinite(date)){
+            lastCheckResult=false;lastCheckedAt=Date.now();
+            nextProbe=Date.now()+Math.min(300000,5000*2**Math.min(checkFailures++,6));
+            setProblem('Could not check this version. Checking again automatically.',manual);resolve(false);return;
+          }
+          nextProbe=0;checkFailures=0;lastCheckResult=true;lastCheckedAt=Date.now();
+          if(id!==release.id&&date>currentTime){
+            if(pending?.id!==id){problem='';blockedUntil=0;dismissed='';}
+            pending={id,builtAt};toggle.textContent='Update available';
+            if(automatic&&!document.hidden&&(manual||Date.now()>=blockedUntil))refresh('auto');
+            else if(!automatic||problem){if(!panel.hidden||dismissed!==id)open();status.textContent=problem;}
+          }else{
+            pending=null;dismissed='';problem='';blockedUntil=0;refreshButton.hidden=true;toggle.textContent='Version';
+            if(!panel.hidden){open();status.textContent='Up to date';}
+          }
+          updateVersionLabel();
+          resolve(true);
+        }
+        const timer=setTimeout(()=>finish(false),5000);
+        link.onload=()=>finish(true);link.onerror=()=>finish(false);document.head.append(link);
+      });
+      return checking;
+    }
+    let retryTimer;
+    function retryAfterEdit(){
+      if(!pending||!automatic||!blockedUntil||navigating)return;
+      clearTimeout(retryTimer);
+      retryTimer=setTimeout(()=>{if(pending&&automatic&&!document.hidden)refresh('auto');},1200);
+    }
+    for(const event of ['click','focusout','compositionend','app:update-ready'])document.addEventListener(event,retryAfterEdit);
+    checkbox.onchange=()=>setAutoUpdate(checkbox.checked);
+    window.addEventListener('storage',event=>{
+      if(event.key!==preferenceKey)return;
+      automatic=development&&event.newValue!=='off';checkbox.checked=automatic;
+      if(automatic&&pending)refresh('auto');
+    });
+    toggle.onclick=()=>{if(!panel.hidden){open(false);return;}open();check(true);};
+    function dismiss(){dismissed=pending?.id||'check';open(false);}
+    shadowTray.querySelector('.dismiss').onclick=()=>{dismiss();toggle.focus({preventScroll:true});};
+    shadowTray.querySelector('.check').onclick=()=>check(true);
+    refreshButton.onclick=()=>refresh('manual');
+    panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss();toggle.focus({preventScroll:true});}});
+    window.AppUpdates={check:()=>check(true),refresh:()=>refresh('manual'),prepareRefresh,
+      prepareNativeHandoff:()=>{const {ok,message}=prepareRefresh('native');return {ok,reason:message};},
+      setAutoUpdate,get autoUpdate(){return automatic;},
+      version:Object.freeze({app:release.app,id:release.id,builtAt:release.builtAt,channel:release.channel||'stable'})};
+    window.addEventListener('focus',()=>check());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+    setInterval(()=>{if(!document.hidden)check();},30000);
+    check();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})({"id": "ee9c3c7e7b4d163bfa9684c150841be69757fbd8fe0be1c38a47a9905585e642", "builtAt": "2026-12-06T22:44:44.642Z", "app": "My Network", "channel": "development", "marker": "assets/my-network-version/release.css"});</script><!-- app-update:end --></body></html>

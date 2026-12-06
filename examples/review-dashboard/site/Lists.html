@@ -1,0 +1,391 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Lists and networks · My Network demo</title><style>:root{color-scheme:light dark;--ui-bg:#fbfaf6;--ui-text:#26352d;--ui-secondary:#53635a;--ui-surface:white;--ui-border:#ccd7ce;--ui-accent:#245e44}@media(prefers-color-scheme:dark){:root{--ui-bg:#161b18;--ui-text:#e5ebe6;--ui-secondary:#a9b8ad;--ui-surface:#222a25;--ui-border:#445249;--ui-accent:#a8d4b5}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,sans-serif;background:var(--ui-bg);color:var(--ui-text)}
+header,main,footer{max-width:1150px;margin:auto;padding:20px 24px}header{padding-bottom:0}h1{margin:0 0 8px}h2{font-size:22px;margin:0 0 8px}p{margin:8px 0}.muted,footer{color:var(--ui-secondary);font-size:13px}
+a{color:var(--ui-accent);text-underline-offset:3px}.browse-nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;border-bottom:1px solid var(--ui-border);padding-bottom:12px}.browse-nav a{font-size:14px;text-decoration:none}.browse-nav a[aria-current]{color:var(--ui-text);border-bottom:1px solid var(--ui-accent)}
+.browse-controls{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:16px 0}.browse-controls label{display:grid;gap:4px;min-width:160px;font-size:12px;color:var(--ui-secondary)}.browse-controls label:first-child{flex:1;min-width:230px}input,select,button{font:inherit;border:1px solid var(--ui-border);border-radius:5px;background:var(--ui-surface);color:var(--ui-text);padding:7px 9px}input{width:100%;min-width:0}.browse-controls button{padding:7px 10px;font-size:13px;cursor:pointer}
+[hidden]{display:none!important}.table-scroll{overflow-x:auto;border-block:1px solid var(--ui-border)}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}th,td{padding:10px 12px;border-bottom:1px solid var(--ui-border);vertical-align:top}th{font-size:12px;color:var(--ui-secondary);font-weight:500;background:var(--ui-surface)}th:first-child,td:first-child{padding-left:4px}tbody tr:last-child td{border-bottom:0}td small{display:block;color:var(--ui-secondary);font-size:12px;margin-top:3px}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}caption{text-align:left;font-size:13px;color:var(--ui-secondary);padding:8px 0}
+.person-detail{border:1px solid var(--ui-border);border-radius:8px;background:var(--ui-surface);padding:20px;margin:16px 0}.person-detail:focus{outline:none}.detail-links{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 0}.facts{display:flex;gap:20px;flex-wrap:wrap;margin:12px 0}.facts div{min-width:110px}.facts dt{font-size:12px;color:var(--ui-secondary)}.facts dd{margin:2px 0;font-variant-numeric:tabular-nums}.identity{font:12px/1.5 ui-monospace,monospace;color:var(--ui-secondary)}.section-heading{margin-top:28px}.scope-note{max-width:85ch}.empty{padding:20px 0;color:var(--ui-secondary)}.back-link{display:inline-block;margin-bottom:12px}details{font-size:13px;margin:12px 0}summary{cursor:pointer}footer{border-top:1px solid var(--ui-border);margin-top:20px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
+@media(max-width:650px){header,main,footer{padding:16px}.browse-controls{gap:10px}.browse-controls label{min-width:130px;flex:1}.browse-controls label:first-child{flex-basis:100%}.optional-column{display:none}td,th{padding:9px 8px}.person-detail{padding:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.goal-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0}.goal-tools button{font-size:13px;cursor:pointer}.goal-tools p{flex-basis:100%;margin:0}.goal-jumps{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0;font-size:13px}.goals-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.goal-card{min-width:0;border:1px solid var(--ui-border);background:var(--ui-surface);border-radius:8px;padding:18px;scroll-margin-top:90px}.goal-card h2{font-size:20px}.goal-outcome{font-size:14px}.goal-evidence{border-block:1px solid var(--ui-border);padding:10px 0;margin:14px 0;font-size:14px}.goal-evidence h3{font-size:12px;color:var(--ui-secondary);margin:0;font-weight:500}.goal-evidence .detail-links{gap:6px 14px;margin-top:8px;font-size:13px}.goal-next{font-size:14px}.goal-controls{display:grid;grid-template-columns:1fr;gap:9px;margin-top:14px}.goal-controls label{display:grid;gap:4px;font-size:12px;color:var(--ui-secondary)}.goal-controls select,.goal-controls textarea{font-size:14px;line-height:1.4}.goal-controls textarea{font-family:inherit;resize:vertical;border:1px solid var(--ui-border);border-radius:5px;padding:7px 9px;width:100%;color:var(--ui-text);background:var(--ui-surface)}.goal-controls button{justify-self:start;cursor:pointer;font-size:13px}.goal-explanation{border-top:1px solid var(--ui-border);padding-top:14px;margin:24px 0 0;max-width:85ch}.goal-explanation h2{font-size:18px}
+@media(max-width:800px){.goals-grid{grid-template-columns:1fr}.goal-card{scroll-margin-top:12px}}
+</style><style id="data-reading-surfaces">/* Each collection has one reading surface. Inner rows share its background. */
+.table-scroll,
+main > table,
+main > .stages,
+main.sample-directory > section,
+.page-map .index-groups > section,
+.profile-index .profile-reading > section {
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+}
+.table-scroll { min-width: 0; }
+.table-scroll caption { padding: 9px 12px; color: var(--ui-secondary); }
+.table-scroll :is(th,td):first-child { padding-inline-start: 12px; }
+.people-table td:first-child { background-color: var(--ui-surface); }
+#collection-detail { min-width: 0; }
+#collection-detail .table-scroll {
+  border-inline: 0;
+  border-radius: 0;
+}
+#source-catalog .table-scroll { margin-block-start: 8px; }
+main > table { border-collapse: separate; border-spacing: 0; }
+main > table :is(th,td) { padding: 8px 12px; }
+main > table caption { text-align: start; padding-block: 8px; }
+main > .stages,
+main.sample-directory > section,
+.page-map .index-groups > section,
+.profile-index .profile-reading > section { padding: clamp(12px,2vw,20px); }
+main.sample-directory > section { overflow-x: auto; }
+#requests-rows {
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+}
+#requests-rows .card {
+  margin: 0; padding: 16px clamp(14px,2vw,24px);
+  background: transparent; border: 0; border-radius: 0;
+  overflow-wrap: anywhere;
+}
+#requests-rows .card + .card,
+#requests-rows .request-group:not(:first-child) { border-top: 1px solid var(--ui-border); }
+#requests-rows .request-group {
+  margin: 0; padding: 12px clamp(14px,2vw,24px);
+  background: var(--ui-bg); border-bottom: 1px solid var(--ui-border);
+  font-size: 15px; font-weight: 550;
+}
+#requests-rows .card h2 {
+  font-size: 17px; font-weight: 550; line-height: 1.4;
+  max-width: 70ch; margin: 0 0 5px;
+}
+#requests-rows .card p { max-width: 72ch; margin: 6px 0; }
+#requests-rows .card > small { display: block; color: var(--ui-secondary); }
+#requests-rows .request-parties { margin: 5px 0; gap: 3px 6px; }
+#requests-rows .request-parties strong { font-size: 14px; font-weight: 500; }
+#requests-rows .request-party-label { font-size: 13px; color: var(--ui-secondary); }
+#requests-rows .request-status {
+  font-size: 12px; font-weight: 500; color: var(--ui-secondary);
+  border: 0; border-radius: 0; padding: 0;
+}
+#requests-rows .task-status-row { margin: 0 0 6px; }
+#requests-rows details { margin: 8px 0 4px; font-size: 13px; }
+#requests-rows details summary { cursor: pointer; }
+#requests-rows .card > a { font-size: 13px; }
+main .request-views { gap: 4px 12px; }
+main .request-views button {
+  padding: 4px 2px; border: 0; border-bottom: 2px solid transparent;
+  border-radius: 0; box-shadow: none; background: transparent; color: var(--ui-secondary);
+}
+main .request-views button[aria-pressed="true"] {
+  color: var(--ui-text); background: transparent; box-shadow: none;
+  border-bottom-color: var(--ui-accent);
+}
+@media (pointer: coarse) {
+  main .request-views button, #requests-rows summary { min-height: 44px; }
+}
+.request-primary { margin-bottom: 6px; }
+.request-primary label:first-child { max-width: 34rem; }
+#request-filter-options { margin-block: 4px 12px; }
+#request-filter-options summary { width: fit-content; cursor: pointer; font-size: 13px; color: var(--ui-secondary); }
+#request-filter-options .browse-controls { margin: 6px 0; }
+@media (max-width: 650px) {
+  .request-primary label:first-child { min-width: 0; }
+  #request-filter-options summary { padding-block: 7px; }
+}
+</style></head><body>
+<header><a href="index.html">Project index</a><h1>Lists and networks</h1><p>Browse fictional rosters, their memberships, and the networks they describe.</p><nav class="browse-nav" aria-label="Browse network"><a href="Review.html">Findings</a><a href="People.html">People</a><a href="Lists.html" aria-current="page">Lists and networks</a><a href="Goals.html">Goals</a><a href="Projects.html">Projects &amp; ideas</a><a href="Integration.html">Integration</a></nav></header>
+<main id="main"><p class="scope-note muted">Each row is a fictional list. A person can appear in several rosters.</p>
+<div class="browse-controls"><label>Search lists and networks<input id="q" type="search" placeholder="Dataset or network" autocomplete="off"></label><label>Network<select id="network"><option value="">All network labels</option></select></label><label>Sort<select id="sort"><option value="name">Dataset A–Z</option><option value="rows">Most rows</option></select></label><button type="button" id="clear">Reset catalog</button></div>
+<p id="count" class="muted" aria-live="polite"></p><div class="table-scroll"><table><caption>Extracted datasets · member-level privacy and identity review remains separate.</caption><thead><tr><th scope="col">Dataset</th><th scope="col">Saved rows</th><th scope="col">Network labels</th><th scope="col">Available view</th></tr></thead><tbody id="list-rows"></tbody></table></div><p id="empty" class="empty" hidden>No datasets match these filters.</p>
+<section id="list-detail" class="person-detail" hidden></section>
+
+<h2 class="section-heading">Network labels</h2><div class="table-scroll"><table><caption>Network-to-source observations from the saved Atlas. A person may occur more than once.</caption><thead><tr><th scope="col">Network</th><th scope="col">Datasets</th><th scope="col">Indexed observations</th></tr></thead><tbody id="networks"></tbody></table></div>
+</main><footer>Fictional demonstration · <a href="design.html">Data boundaries</a></footer><script id="browse-data" type="application/json">{"datasets": [{"id": "workshop", "name": "Imaginary workshop hosts", "category": "Event roster", "networks": ["Demo Arts Circle"], "members": [{"person_id": "demo-person-1", "name": "Alex Example"}, {"person_id": "demo-person-3", "name": "Casey Sample"}], "rows": 2, "viewer": "Lists.html#list=workshop"}, {"id": "garden", "name": "Imaginary garden volunteers", "category": "Volunteer roster", "networks": ["Demo Garden Guild"], "members": [{"person_id": "demo-person-2", "name": "Jordan Demo"}, {"person_id": "demo-person-3", "name": "Casey Sample"}, {"person_id": "demo-person-5", "name": "Riley Placeholder"}], "rows": 3, "viewer": "Lists.html#list=garden"}, {"id": "festival", "name": "Imaginary festival planners", "category": "Planning roster", "networks": ["Demo Arts Circle", "Demo Garden Guild"], "members": [{"person_id": "demo-person-1", "name": "Alex Example"}, {"person_id": "demo-person-4", "name": "Morgan Fiction"}, {"person_id": "demo-person-6", "name": "Taylor Test"}], "rows": 3, "viewer": "Lists.html#list=festival"}], "networks": [{"name": "Demo Arts Circle", "datasets": 2, "observations": 5}, {"name": "Demo Garden Guild", "datasets": 2, "observations": 6}]}</script><script>'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('browse-data').textContent);
+const state={q:'',sort:'name',network:''};
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function el(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;}
+function link(text,href){const a=el('a',text);a.href=href;return a;}
+function route(){const p=new URLSearchParams(state);return '#'+p;}
+function restore(){const p=new URLSearchParams(location.hash.slice(1));state.q=(p.get('q')||'').slice(0,1000);state.sort=['name','rows'].includes(p.get('sort'))?p.get('sort'):'name';state.network=data.networks.some(n=>n.name===p.get('network'))?p.get('network'):'';for(const key of ['q','sort','network'])$(key).value=state[key];}
+function shownLists(){const terms=norm(state.q).trim().split(/\s+/).filter(Boolean);return data.datasets.filter(d=>(!state.network||d.networks.includes(state.network))&&terms.every(t=>norm([d.name,d.category,...d.networks].join(' ')).includes(t))).sort((a,b)=>state.sort==='rows'?b.rows-a.rows||a.name.localeCompare(b.name):a.name.localeCompare(b.name));}
+function render(){
+ const rows=shownLists(),body=$('list-rows');body.replaceChildren();
+ for(const d of rows){const row=el('tr'),title=el('td',d.name);title.append(el('small',d.category));const scope=el('td');
+   if(d.networks.length){for(const [i,name] of d.networks.entries()){if(i)scope.append(document.createTextNode(' · '));scope.append(link(name,'Lists.html#network='+encodeURIComponent(name)));}}else scope.textContent='No network label in this index';
+   const view=el('td');if(d.viewer)view.append(link('Browse collection',d.viewer));else view.textContent='Catalog only';
+   row.append(title,el('td',d.rows.toLocaleString(),'num'),scope,view);body.append(row);
+ }
+ $('count').textContent=rows.length.toLocaleString()+' of '+data.datasets.length.toLocaleString()+' extracted datasets';$('empty').hidden=Boolean(rows.length);
+ const networks=$('networks');networks.replaceChildren();
+ for(const network of data.networks.filter(n=>(!state.network||n.name===state.network)&&(!state.q||norm(n.name).includes(norm(state.q))||rows.some(d=>d.networks.includes(n.name))))){const row=el('tr'),name=el('td');name.append(link(network.name,'Lists.html#network='+encodeURIComponent(network.name)));row.append(name,el('td',network.datasets.toLocaleString(),'num'),el('td',network.observations.toLocaleString(),'num'));networks.append(row);}
+ const chosen=new URLSearchParams(location.hash.slice(1)).get('list');
+ const dataset=data.datasets.find(d=>d.id===chosen);
+ const detail=$('list-detail');detail.replaceChildren();detail.hidden=!dataset;
+ if(dataset){
+   detail.append(el('h2',dataset.name),el('p','Fictional members in this roster.'));
+   const downloads=el('p','Download this roster ');
+   for(const ext of ['csv','json']){
+     const path='person-profiles/exports/collections/rosters/'+encodeURIComponent(dataset.id)+'.'+ext;
+     const a=link(ext.toUpperCase(),path);
+     a.download='';a.setAttribute('aria-label','Download '+dataset.name+' as '+ext.toUpperCase());
+     if(ext==='json')downloads.append(document.createTextNode(' · '));
+     downloads.append(a);
+   }
+   detail.append(downloads);
+   const members=el('ul');
+   for(const person of dataset.members){
+     const item=el('li');item.append(link(person.name,'People.html#person='+encodeURIComponent(person.person_id)),el('small','Exact source identity'));members.append(item);
+   }
+   detail.append(members);
+ }
+
+}
+for(const n of data.networks){const option=el('option',n.name);option.value=n.name;$('network').append(option);}
+for(const key of ['q','sort','network'])$(key).addEventListener(key==='q'?'input':'change',()=>{state[key]=$(key).value;try{history.replaceState(history.state,'',route());}catch{}render();});
+$('clear').addEventListener('click',()=>{state.q='';state.sort='name';state.network='';for(const k of ['q','sort','network'])$(k).value=state[k];try{history.replaceState(history.state,'',route());}catch{}render();$('q').focus();});
+window.addEventListener('hashchange',()=>{restore();render();});restore();render();
+</script><!-- app-update:start --><script>(function installAppUpdates(release) {
+  if (window.AppUpdates) return;
+  function mount() {
+    const time = value => new Intl.DateTimeFormat(undefined, {
+      month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit', second:'2-digit', timeZoneName:'short'
+    }).format(new Date(value));
+    const currentTime = Date.parse(release.builtAt);
+    const development = release.channel === 'development';
+    const detailedVersion = release.app === 'Knowledge Progress page';
+    const preferenceKey = 'development-auto-update:' + release.app;
+    const attemptKey = preferenceKey + ':attempt:' + location.pathname + location.search;
+    let automatic = development;
+    try { automatic = development && localStorage.getItem(preferenceKey) !== 'off'; } catch {}
+
+    const host = document.createElement('div');
+    host.setAttribute('data-app-version-control', '');
+    if(detailedVersion)host.setAttribute('data-version-detail','');
+    const shadow = host.attachShadow({mode:'open'});
+    shadow.innerHTML = `<style>
+      :host{display:inline-flex;align-items:center;font:12px/1.4 system-ui;color:CanvasText;color-scheme:light dark;z-index:5}
+      :host([data-floating]){position:fixed;right:10px;bottom:9px}
+      button{font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,CanvasText 24%,transparent);border-radius:6px;background:Canvas;padding:4px 9px}
+      button:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+      .version{white-space:nowrap;color:color-mix(in srgb,CanvasText 80%,Canvas)}
+      :host([data-version-detail]) .version{white-space:normal;font-size:10px;line-height:1.35;text-align:left;max-width:calc(100vw - 28px)}
+      .notice{margin:0;position:fixed;inset:auto 16px 16px auto;z-index:2147483645;width:max-content;min-width:208px;max-width:calc(100vw - 36px);box-sizing:border-box;border:1px solid color-mix(in srgb,CanvasText 22%,transparent);background:Canvas;color:CanvasText;border-radius:10px;box-shadow:0 4px 18px #0002;padding:12px 14px;text-align:left;letter-spacing:normal;text-transform:none;font:13px/1.45 system-ui}
+      .notice[hidden]{display:none}.dismiss{position:absolute;top:7px;right:8px;border:0;background:transparent;padding:2px 6px;font-size:16px}
+      strong{display:block;padding-right:24px}.summary,.status{margin:3px 0;color:color-mix(in srgb,CanvasText 78%,Canvas)}.status:empty{display:none}
+      .preference{display:flex;align-items:center;gap:6px;margin-top:8px}.preference[hidden],.primary[hidden]{display:none}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.primary{background:CanvasText;color:Canvas;border-color:CanvasText}
+    </style><button class="version" aria-haspopup="dialog" aria-expanded="false">Version</button>
+      <section class="notice" role="dialog" aria-label="App version" hidden><button class="dismiss" aria-label="Dismiss version notice">×</button>
+      <strong></strong><div class="summary"></div><div class="status" role="status"></div><label class="preference" hidden><input type="checkbox" class="auto">Auto-update development builds</label><div class="actions"><button class="primary" hidden>Refresh</button><button class="check">Check for updates</button></div></section>`;
+    const toggle=shadow.querySelector('.version'), panel=shadow.querySelector('.notice'), summary=shadow.querySelector('.summary'), status=shadow.querySelector('.status');
+    const slot=document.querySelector('[data-app-version-slot]') || document.querySelector('body > header, body > nav');
+    if (!slot) host.setAttribute('data-floating','');
+    (slot || document.body).append(host);
+    // A body-level host keeps update notices visible even in a full-screen or map-only view.
+    const tray=document.createElement('div');
+    tray.setAttribute('data-app-version-tray','');
+    tray.style.cssText='position:fixed;z-index:2147483645;inset:auto 0 0 auto;color-scheme:light dark';
+    const shadowTray=tray.attachShadow({mode:'open'});
+    shadowTray.append(shadow.querySelector('style').cloneNode(true),panel);
+    document.body.append(tray);
+    const probe=document.createElement('i');probe.hidden=true;probe.setAttribute('data-app-release-probe','');
+    document.body.append(probe);
+    const preference=shadowTray.querySelector('.preference'), checkbox=shadowTray.querySelector('.auto');
+    const refreshButton=shadowTray.querySelector('.primary');
+    preference.hidden=!development;
+    checkbox.checked=automatic;
+    let pending=null, checking=null, dismissed='', cycle=0, navigating=false, composing=false;
+    let checkFailures=0, nextProbe=0, problem='', blockedUntil=0;
+    let lastCheckResult=null,lastCheckedAt=null;
+    const edited=new Set();
+    function track(event) {
+      const el=event.target;
+      if(el.matches?.('textarea,input,[contenteditable]:not([contenteditable=false])'))edited.add(el);
+    }
+    document.addEventListener('input',track,true);
+    document.addEventListener('compositionstart',()=>{composing=true;},true);
+    document.addEventListener('compositionend',()=>{composing=false;},true);
+    toggle.title='Current version · '+time(release.builtAt);
+    function buildLabel(now=Date.now()) {
+      const minutes=Math.max(0,Math.floor((now-currentTime)/60000));
+      const state=pending?'Update ready':lastCheckResult===true?'Current':lastCheckResult===false?'Check failed':'Checking';
+      return 'Build '+release.id.slice(0,8)+' · '+state+' · built '+minutes+'m ago';
+    }
+    function updateVersionLabel(){
+      if(!detailedVersion)return;
+      toggle.textContent=buildLabel();
+      toggle.title='Displayed build '+release.id+' · '+time(release.builtAt)+(lastCheckedAt?' · Last update check '+time(lastCheckedAt):' · Update check pending')+(pending?' · Refresh available':'');
+      toggle.setAttribute('aria-label',toggle.textContent+'. Open build details and refresh controls.');
+    }
+    updateVersionLabel();
+    if(detailedVersion)setInterval(updateVersionLabel,60000);
+    function open(show=true) {
+      panel.hidden=!show;toggle.setAttribute('aria-expanded',String(show));
+      if(show){
+        shadowTray.querySelector('strong').textContent=pending?'Update available':release.app+' version';
+        summary.textContent=detailedVersion?(pending?'New build ':'Displayed build ')+(pending||release).id.slice(0,8)+' · '+time((pending||release).builtAt):(pending?'New version · ':'Current version · ')+time((pending||release).builtAt);
+        refreshButton.hidden=!(pending||problem);
+      }
+    }
+    function setProblem(message,notify=false){
+      problem=message;status.textContent=message;updateVersionLabel();
+      refreshButton.hidden=!(pending||problem);
+      if(notify && dismissed!==(pending?.id||'check'))open();
+    }
+    function prepareRefresh(origin='manual'){
+      if(composing)return {ok:false,message:'Finish composing text before updating.'};
+      if(document.querySelector('dialog[open]'))return {ok:false,message:'Finish or close the open dialog before updating.'};
+      const preserved=new Set();
+      const detail={origin,message:'',preserve:element=>{if(element)preserved.add(element);}};
+      let handlerFailed=false;
+      const onError=()=>{handlerFailed=true;};
+      window.addEventListener('error',onError);
+      let proceed;
+      try { proceed=window.dispatchEvent(new CustomEvent('app:before-refresh',{cancelable:true,detail})); }
+      finally { window.removeEventListener('error',onError); }
+      if(!proceed||handlerFailed)return {ok:false,message:detail.message||'Your current view could not be saved. Keep this window open.'};
+      for(const field of edited){
+        if(!field.isConnected){edited.delete(field);continue;}
+        if(preserved.has(field))continue;
+        if(field.isContentEditable || field.matches('textarea,input:not([type]),input:is([type=text],[type=email],[type=tel],[type=url],[type=number],[type=password],[type=date],[type=datetime-local],[type=file])') && field.value!==field.defaultValue){
+          return {ok:false,message:'Finish or save the edited field before updating.'};
+        }
+      }
+      try{
+        const containers=[];
+        for(const el of document.querySelectorAll('[id]')){
+          if(el.scrollTop||el.scrollLeft)containers.push([el.id,el.scrollLeft,el.scrollTop]);
+        }
+        const expanded=Array.from(document.querySelectorAll('details[id]'),el=>[el.id,el.open]);
+        const searches=Array.from(document.querySelectorAll('input[type=search][id]'),el=>[el.id,el.value]);
+        const focus=document.activeElement?.id;
+        history.replaceState({...history.state,appReleaseView:{route:location.href,x:scrollX,y:scrollY,containers,expanded,searches,focus,coverageDefaultVersion:detailedVersion?1:undefined}},'');
+      }catch{return {ok:false,message:'Could not preserve your position. Keep this window open and retry.'};}
+      return {ok:true,message:''};
+    }
+    const savedView=history.state?.appReleaseView;
+    if(savedView?.route===location.href){
+      const restore=()=>{
+        for(const [id,value] of savedView.searches||[]){
+          const el=document.getElementById(id);
+          if(el?.matches('input[type=search]') && el.value!==value){
+            el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+          }
+        }
+        for(const [id,expanded] of savedView.expanded||[]){
+          const el=document.getElementById(id);if(el?.matches('details'))el.open=detailedVersion&&id==='review-coverage'&&savedView.coverageDefaultVersion!==1?true:expanded;
+        }
+        for(const [id,x,y] of savedView.containers||[]){
+          const el=document.getElementById(id);if(el){el.scrollLeft=x;el.scrollTop=y;}
+        }
+        if(savedView.focus)document.getElementById(savedView.focus)?.focus({preventScroll:true});
+        window.scrollTo(savedView.x,savedView.y);
+        try{const {appReleaseView,...rest}=history.state||{};history.replaceState(rest,'');}catch{}
+      };
+      if(document.readyState==='complete')requestAnimationFrame(restore);
+      else window.addEventListener('load',()=>requestAnimationFrame(restore),{once:true});
+    }
+    function refresh(origin='manual'){
+      if(navigating)return false;
+      if(origin==='auto'&&(!automatic||!pending||document.hidden||window.__markTreeNativeHandoff===true))return false;
+      if(origin==='auto'){
+        try{
+          if(sessionStorage.getItem(attemptKey)===pending.id){
+            setProblem('The installed page still reports the previous build. Refresh when the new page is ready.',true);
+            return false;
+          }
+        }catch{setProblem('Automatic updating needs tab storage to prevent repeated reloads. Refresh manually.',true);return false;}
+      }
+      const decision=prepareRefresh(origin);
+      if(!decision.ok){blockedUntil=Date.now()+15000;setProblem(decision.message,true);return false;}
+      if(pending){
+        try{sessionStorage.setItem(attemptKey,pending.id);}
+        catch{if(origin==='auto'){setProblem('Could not record this update attempt. Refresh manually.',true);return false;}}
+      }
+      navigating=true;
+      try{location.reload();}
+      catch{navigating=false;setProblem('The page could not reload. Try Refresh again.',true);return false;}
+      setTimeout(()=>{
+        if(navigating){navigating=false;setProblem('The reload did not finish. Your current view is still open.',true);}
+      },8000);
+      return true;
+    }
+    function setAutoUpdate(value){
+      automatic=development&&Boolean(value);
+      checkbox.checked=automatic;
+      try{localStorage.setItem(preferenceKey,automatic?'on':'off');}
+      catch{status.textContent='This preference applies to this window.';}
+      if(pending&&automatic){blockedUntil=0;refresh('auto');}
+      return automatic;
+    }
+    function check(manual=false){
+      if(navigating)return Promise.resolve(false);
+      if(manual){open();status.textContent='Checking…';}
+      if(checking)return checking;
+      if(!manual&&Date.now()<nextProbe)return Promise.resolve(false);
+      checking=new Promise(resolve=>{
+        const link=document.createElement('link'),url=new URL(release.marker,location.href);
+        url.searchParams.set('check',Date.now()+'-'+(++cycle));link.rel='stylesheet';link.href=url.href;
+        let done=false;
+        function finish(ok){
+          if(done)return;done=true;clearTimeout(timer);
+          const raw=ok?getComputedStyle(probe).getPropertyValue('--app-release-marker').trim().replace(/^["']|["']$/g,''):'';
+          link.remove();checking=null;
+          const [id,builtAt]=raw.split('|'),date=Date.parse(builtAt);
+          if(!id||!Number.isFinite(date)){
+            lastCheckResult=false;lastCheckedAt=Date.now();
+            nextProbe=Date.now()+Math.min(300000,5000*2**Math.min(checkFailures++,6));
+            setProblem('Could not check this version. Checking again automatically.',manual);resolve(false);return;
+          }
+          nextProbe=0;checkFailures=0;lastCheckResult=true;lastCheckedAt=Date.now();
+          if(id!==release.id&&date>currentTime){
+            if(pending?.id!==id){problem='';blockedUntil=0;dismissed='';}
+            pending={id,builtAt};toggle.textContent='Update available';
+            if(automatic&&!document.hidden&&(manual||Date.now()>=blockedUntil))refresh('auto');
+            else if(!automatic||problem){if(!panel.hidden||dismissed!==id)open();status.textContent=problem;}
+          }else{
+            pending=null;dismissed='';problem='';blockedUntil=0;refreshButton.hidden=true;toggle.textContent='Version';
+            if(!panel.hidden){open();status.textContent='Up to date';}
+          }
+          updateVersionLabel();
+          resolve(true);
+        }
+        const timer=setTimeout(()=>finish(false),5000);
+        link.onload=()=>finish(true);link.onerror=()=>finish(false);document.head.append(link);
+      });
+      return checking;
+    }
+    let retryTimer;
+    function retryAfterEdit(){
+      if(!pending||!automatic||!blockedUntil||navigating)return;
+      clearTimeout(retryTimer);
+      retryTimer=setTimeout(()=>{if(pending&&automatic&&!document.hidden)refresh('auto');},1200);
+    }
+    for(const event of ['click','focusout','compositionend','app:update-ready'])document.addEventListener(event,retryAfterEdit);
+    checkbox.onchange=()=>setAutoUpdate(checkbox.checked);
+    window.addEventListener('storage',event=>{
+      if(event.key!==preferenceKey)return;
+      automatic=development&&event.newValue!=='off';checkbox.checked=automatic;
+      if(automatic&&pending)refresh('auto');
+    });
+    toggle.onclick=()=>{if(!panel.hidden){open(false);return;}open();check(true);};
+    function dismiss(){dismissed=pending?.id||'check';open(false);}
+    shadowTray.querySelector('.dismiss').onclick=()=>{dismiss();toggle.focus({preventScroll:true});};
+    shadowTray.querySelector('.check').onclick=()=>check(true);
+    refreshButton.onclick=()=>refresh('manual');
+    panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss();toggle.focus({preventScroll:true});}});
+    window.AppUpdates={check:()=>check(true),refresh:()=>refresh('manual'),prepareRefresh,
+      prepareNativeHandoff:()=>{const {ok,message}=prepareRefresh('native');return {ok,reason:message};},
+      setAutoUpdate,get autoUpdate(){return automatic;},
+      version:Object.freeze({app:release.app,id:release.id,builtAt:release.builtAt,channel:release.channel||'stable'})};
+    window.addEventListener('focus',()=>check());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+    setInterval(()=>{if(!document.hidden)check();},30000);
+    check();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})({"id": "ee9c3c7e7b4d163bfa9684c150841be69757fbd8fe0be1c38a47a9905585e642", "builtAt": "2026-12-06T22:44:44.642Z", "app": "My Network", "channel": "development", "marker": "assets/my-network-version/release.css"});</script><!-- app-update:end --></body></html>

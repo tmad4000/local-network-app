@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Owner VIP selections</title>
+<script id="vip-defaults" type="application/json">__VIP_SEED__</script>
+<script>
+(() => {
+  if (location.protocol !== 'file:' || window.parent === window) return;
+  const nonce = location.hash.slice(1);
+  const prefix = 'my-network.vip.person.';
+  const defaults = JSON.parse(document.getElementById('vip-defaults').textContent);
+  function snapshot() {
+    const selected = new Set(defaults);
+    for (let index=0; index<localStorage.length; index++) {
+      const key=localStorage.key(index);
+      if (!key?.startsWith(prefix)) continue;
+      const id=key.slice(prefix.length);
+      if(localStorage.getItem(key)==='1')selected.add(id);else selected.delete(id);
+    }
+    return [...selected];
+  }
+  function send(error) {
+    let ids=[];
+    try { ids=snapshot(); } catch { error='Browser storage is unavailable for VIP edits.'; }
+    parent.postMessage({channel:'vip-store',nonce,ids,error},'*');
+  }
+  addEventListener('message', event => {
+    const m=event.data;
+    if(event.source!==parent || event.origin!=='null' || !m || m.nonce!==nonce || m.channel!=='vip-choice')return;
+    if(typeof m.id!=='string' || !/^[A-Za-z0-9:_-]{1,180}$/.test(m.id) || typeof m.selected!=='boolean')return;
+    try {localStorage.setItem(prefix+m.id,m.selected?'1':'0');send();}catch {send('Could not save this change in browser storage.');}
+  });
+  addEventListener('storage', event => {if(!event.key || event.key.startsWith(prefix))send();});
+  send();
+})();
+</script></html>

@@ -29,7 +29,23 @@ class Starter(unittest.TestCase):
         update = next(row for row in details if row["observed_on"])
         self.assertEqual(update["observed_on"], "2025-06-03")
         (self.root / "visibility.json").write_text(json.dumps({"people": {"Remy Vale": "confidential"}}))
-        self.assertFalse(any(row.get("profile_person") for row in project(self.root, "ordinary")["items"]))
+        self.assertFalse(any(row.get("profile_person") == "Remy Vale" for row in project(self.root, "ordinary")["items"]))
+
+    def test_catchups_and_profile_context_follow_the_projection(self):
+        records = project(self.root, "ordinary")["items"]
+        self.assertEqual(len({r["profile_person"] for r in records if r.get("brief_rank")}), 12)
+        self.assertTrue(any(r.get("profile_kind") == "Introduced by" for r in records))
+        build(self.root)
+        from re import search
+        def suggestions():
+            page = (self.root/"Catch-ups.html").read_text()
+            return json.loads(search(r'id="feed-data">(.*?)</script>',page)[1])
+        self.assertEqual({r["mode"] for r in suggestions()}, {"window","deadline","none"})
+        self.assertEqual(len(suggestions()), 4)
+        (self.root/"visibility.json").write_text(json.dumps({"sources":{"WhatsApp/Park night.txt":"confidential"}}))
+        build(self.root)
+        self.assertEqual(suggestions(), [])
+        self.assertNotIn("Mira Quill", (self.root/"Catch-ups.html").read_text())
 
     def test_tags_status_and_rebuild(self):
         first=project(self.root,'ordinary')

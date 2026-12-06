@@ -1,0 +1,263 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="script-src 'sha256-kBYuiyndiA4nd6zg5oeiQlRtm+Jpt07GOEuce2ZiY4E='; default-src 'none'; style-src 'unsafe-inline' 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"><title>Riley Placeholder</title><style>*{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#203b32;font:16px/1.55 system-ui,sans-serif}header,main,footer{max-width:1050px;margin:auto;padding:18px 24px}header{padding-bottom:8px}nav{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px}a{color:#205c47;text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:3px solid #38755c;outline-offset:3px}.skip{position:absolute;left:-9999px}.skip:focus{position:static}h1{font-size:30px;line-height:1.2;margin:18px 0}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17px;margin:20px 0 8px}p{margin:10px 0}li{margin:5px 0}.plain{white-space:pre-wrap;overflow-wrap:anywhere;max-width:75ch}.path{display:block;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;font-size:12px;background:#eef1eb;padding:8px;border-radius:4px}code{overflow-wrap:anywhere;font-size:13px}table{border-collapse:collapse;width:100%;font-size:13px;display:block;overflow:auto}th,td{border-bottom:1px solid #d7dfd7;padding:8px;text-align:left;vertical-align:top}img{max-width:100%;height:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:white;border:1px solid #d7dfd7;border-radius:9px;padding:16px}.card h2{margin:0 0 8px}.muted,footer{font-size:13px;color:#596c61}footer{border-top:1px solid #d7dfd7}.crumbs{margin-top:12px;font-size:12px}.crumbs ol{display:flex;gap:8px;flex-wrap:wrap;list-style:none;padding:0;margin:0}.crumbs li+li:before{content:'›';margin-right:8px}details{margin:9px 0}summary{cursor:pointer;overflow-wrap:anywhere}.related{margin-top:24px;border-top:1px solid #d7dfd7;padding-top:10px}.pagination{margin:16px 0}.file-row{padding:8px 0;border-bottom:1px solid #d7dfd7}@media(max-width:600px){header,main,footer{padding:14px}h1{font-size:25px}}
+
+.wiki-layout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;max-width:1200px;margin:auto;padding:12px 24px 28px}
+.wiki-layout main{padding:0;margin:0;max-width:76ch;min-width:0;overflow-wrap:anywhere}
+.wiki-sidebar{position:sticky;top:16px;align-self:start;background:#eef2eb;border:1px solid #d7dfd7;border-radius:8px;padding:10px 12px;margin:0;max-height:calc(100vh - 32px);overflow:auto;width:220px}
+.wiki-sidebar:not([open]){width:auto}.wiki-sidebar summary{font-size:14px;font-weight:650;min-height:24px}
+.wiki-sidebar nav{display:block;margin-top:12px}.wiki-sidebar ol{list-style:none;padding:0;margin:0}.wiki-sidebar li{margin:0}
+.wiki-sidebar a{display:block;padding:5px 2px;font-size:13px;line-height:1.4;text-decoration:none;border-radius:3px}
+.wiki-sidebar a:hover,.wiki-sidebar a:focus-visible{background:#dfe8dd;text-decoration:underline}.wiki-sidebar .toc-sub{padding-left:14px}
+.wiki-sidebar .wiki-home{border-top:1px solid #ccd7cc;margin-top:12px;padding-top:10px}
+.heading-link{font-size:.75em;margin-left:8px;text-decoration:none;color:#718477}.heading-link:hover{color:#205c47}.wiki-layout h2,.wiki-layout h3{scroll-margin-top:20px}.wiki-layout :target{background:#edf3e7;outline:2px solid #d3dfca;outline-offset:4px}
+@media(max-width:760px){.wiki-layout{display:block;padding:10px 14px 24px}.wiki-sidebar{position:static;width:100%;max-height:220px;margin:0 0 20px}.wiki-sidebar:not([open]){width:100%}.wiki-sidebar a{padding:12px 4px;min-height:44px}}
+@media print{.wiki-sidebar,header,footer{display:none}.wiki-layout{display:block;padding:0}.wiki-layout main{max-width:none}}
+
+
+.index-page{background:#f8f9f6;color:#283c34}.index-page header,.index-page main,.index-page footer{max-width:1120px}
+.index-page header,.index-page footer nav{display:none}.index-page main{padding-top:32px;padding-bottom:40px}.index-page h1{font-size:34px;font-weight:550;letter-spacing:-.025em;margin:0 0 12px;line-height:1.2}.index-page h2{font-size:23px;font-weight:550;letter-spacing:-.015em}.index-page .lead{font-size:17px;color:#5b6c63;margin-bottom:24px;max-width:65ch}
+.index-page .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.index-page .card{position:relative;padding:24px;border-radius:10px;border-color:#dce3db}.index-page .card h2{font-size:21px;margin:0 0 8px;font-weight:550}.index-page .card h2 a{text-decoration:none}.index-page .card h2 a:after{content:"";position:absolute;inset:0}.index-page .card:focus-within{outline:3px solid #38755c;outline-offset:3px}.index-page .card p{font-size:15px;line-height:1.5;color:#5b6c63;margin:0}.index-page .card:hover{border-color:#92ad9d}
+.index-page .secondary-grid{margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))}.index-page .secondary-grid .card{background:transparent;padding:16px 20px}.index-page .secondary-grid h2{font-size:18px}
+.index-page .destinations a{border:1px solid #9aafa1;border-radius:6px;padding:8px 12px;text-decoration:none}.index-page .destinations a:first-child{background:#205c47;color:white;border-color:#205c47}.index-page .destinations{display:flex;gap:12px 24px;flex-wrap:wrap;border-bottom:1px solid #dce3db;padding-bottom:24px;margin-bottom:28px;font-size:15px}.index-page .status-note{border-left:3px solid #a6baa9;padding:4px 18px;margin:28px 0;color:#53675a;font-size:14px}.index-page .status-note h2{font-size:17px;margin:0 0 6px}.index-page .document-list{border-top:1px solid #dce3db;padding-top:18px}.index-page .document-list summary{font-size:18px;font-weight:500}.index-page .document-list ul{columns:2;column-gap:32px;font-size:14px}.index-page .document-list li{break-inside:avoid;overflow-wrap:anywhere;margin-bottom:9px}.index-page .crumbs{display:none}
+@media(max-width:650px){.index-page h1{font-size:29px}.index-page .grid,.index-page .secondary-grid{grid-template-columns:1fr}.index-page .document-list ul{columns:1}.index-page main{padding-top:20px}}
+
+.person-page { --panel:#fff; --bg:#f7f8f4; --text:#203b32; --muted:#52665c; --line:#d5ded3; --accent:#205c47; }
+</style></head><body class="document-page"><a class="skip" href="#main">Skip to content</a><header><nav aria-label="Project navigation"><a href="../index.html">Project index</a><a href="../Review.html">My Network</a><a href="../wiki/index.html">People wiki</a><a href="../design.html">Design notes</a></nav></header><div class="wiki-layout"><details class="wiki-sidebar" open><summary>On this page</summary><nav aria-label="Article headings"><a href="#overview">Overview</a><a href="#preferences">Collaboration preferences</a><a href="#findings">Findings</a><a href="#sources">Sources</a></nav><a class="wiki-home" href="index.html">All people</a><a href="#main">Back to top ↑</a></details><main id="main"><h1>Riley Placeholder</h1><h2 id="overview">Overview</h2><p>A fictional contact used to exercise the network viewer. No real person is represented.</p><h2 id="preferences">Collaboration preferences</h2><p>For this fictional contact, a short agenda before a meeting is helpful.</p><h2 id="findings">Findings</h2><p>36 invented findings. Select this name in <a href="../Review.html">My Network</a>.</p><h2 id="sources">Sources</h2><p>whatsapp:synthetic:0054 — 2023-08-01T17:00:00+00:00</p><blockquote>For this fictional contact, a short agenda before a meeting is helpful.</blockquote></main></div><footer><p>Entirely fictional demo · No real messages or contacts</p><nav aria-label="Project navigation"><a href="../index.html">Project index</a><a href="../Review.html">My Network</a><a href="../wiki/index.html">People wiki</a><a href="../design.html">Design notes</a></nav></footer><!-- app-update:start --><script>(function installAppUpdates(release) {
+  if (window.AppUpdates) return;
+  function mount() {
+    const time = value => new Intl.DateTimeFormat(undefined, {
+      month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit', second:'2-digit', timeZoneName:'short'
+    }).format(new Date(value));
+    const currentTime = Date.parse(release.builtAt);
+    const development = release.channel === 'development';
+    const detailedVersion = release.app === 'Knowledge Progress page';
+    const preferenceKey = 'development-auto-update:' + release.app;
+    const attemptKey = preferenceKey + ':attempt:' + location.pathname + location.search;
+    let automatic = development;
+    try { automatic = development && localStorage.getItem(preferenceKey) !== 'off'; } catch {}
+
+    const host = document.createElement('div');
+    host.setAttribute('data-app-version-control', '');
+    if(detailedVersion)host.setAttribute('data-version-detail','');
+    const shadow = host.attachShadow({mode:'open'});
+    shadow.innerHTML = `<style>
+      :host{display:inline-flex;align-items:center;font:12px/1.4 system-ui;color:CanvasText;color-scheme:light dark;z-index:5}
+      :host([data-floating]){position:fixed;right:10px;bottom:9px}
+      button{font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,CanvasText 24%,transparent);border-radius:6px;background:Canvas;padding:4px 9px}
+      button:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+      .version{white-space:nowrap;color:color-mix(in srgb,CanvasText 80%,Canvas)}
+      :host([data-version-detail]) .version{white-space:normal;font-size:10px;line-height:1.35;text-align:left;max-width:calc(100vw - 28px)}
+      .notice{margin:0;position:fixed;inset:auto 16px 16px auto;z-index:2147483645;width:max-content;min-width:208px;max-width:calc(100vw - 36px);box-sizing:border-box;border:1px solid color-mix(in srgb,CanvasText 22%,transparent);background:Canvas;color:CanvasText;border-radius:10px;box-shadow:0 4px 18px #0002;padding:12px 14px;text-align:left;letter-spacing:normal;text-transform:none;font:13px/1.45 system-ui}
+      .notice[hidden]{display:none}.dismiss{position:absolute;top:7px;right:8px;border:0;background:transparent;padding:2px 6px;font-size:16px}
+      strong{display:block;padding-right:24px}.summary,.status{margin:3px 0;color:color-mix(in srgb,CanvasText 78%,Canvas)}.status:empty{display:none}
+      .preference{display:flex;align-items:center;gap:6px;margin-top:8px}.preference[hidden],.primary[hidden]{display:none}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.primary{background:CanvasText;color:Canvas;border-color:CanvasText}
+    </style><button class="version" aria-haspopup="dialog" aria-expanded="false">Version</button>
+      <section class="notice" role="dialog" aria-label="App version" hidden><button class="dismiss" aria-label="Dismiss version notice">×</button>
+      <strong></strong><div class="summary"></div><div class="status" role="status"></div><label class="preference" hidden><input type="checkbox" class="auto">Auto-update development builds</label><div class="actions"><button class="primary" hidden>Refresh</button><button class="check">Check for updates</button></div></section>`;
+    const toggle=shadow.querySelector('.version'), panel=shadow.querySelector('.notice'), summary=shadow.querySelector('.summary'), status=shadow.querySelector('.status');
+    const slot=document.querySelector('[data-app-version-slot]') || document.querySelector('body > header, body > nav');
+    if (!slot) host.setAttribute('data-floating','');
+    (slot || document.body).append(host);
+    // A body-level host keeps update notices visible even in a full-screen or map-only view.
+    const tray=document.createElement('div');
+    tray.setAttribute('data-app-version-tray','');
+    tray.style.cssText='position:fixed;z-index:2147483645;inset:auto 0 0 auto;color-scheme:light dark';
+    const shadowTray=tray.attachShadow({mode:'open'});
+    shadowTray.append(shadow.querySelector('style').cloneNode(true),panel);
+    document.body.append(tray);
+    const probe=document.createElement('i');probe.hidden=true;probe.setAttribute('data-app-release-probe','');
+    document.body.append(probe);
+    const preference=shadowTray.querySelector('.preference'), checkbox=shadowTray.querySelector('.auto');
+    const refreshButton=shadowTray.querySelector('.primary');
+    preference.hidden=!development;
+    checkbox.checked=automatic;
+    let pending=null, checking=null, dismissed='', cycle=0, navigating=false, composing=false;
+    let checkFailures=0, nextProbe=0, problem='', blockedUntil=0;
+    let lastCheckResult=null,lastCheckedAt=null;
+    const edited=new Set();
+    function track(event) {
+      const el=event.target;
+      if(el.matches?.('textarea,input,[contenteditable]:not([contenteditable=false])'))edited.add(el);
+    }
+    document.addEventListener('input',track,true);
+    document.addEventListener('compositionstart',()=>{composing=true;},true);
+    document.addEventListener('compositionend',()=>{composing=false;},true);
+    toggle.title='Current version · '+time(release.builtAt);
+    function buildLabel(now=Date.now()) {
+      const minutes=Math.max(0,Math.floor((now-currentTime)/60000));
+      const state=pending?'Update ready':lastCheckResult===true?'Current':lastCheckResult===false?'Check failed':'Checking';
+      return 'Build '+release.id.slice(0,8)+' · '+state+' · built '+minutes+'m ago';
+    }
+    function updateVersionLabel(){
+      if(!detailedVersion)return;
+      toggle.textContent=buildLabel();
+      toggle.title='Displayed build '+release.id+' · '+time(release.builtAt)+(lastCheckedAt?' · Last update check '+time(lastCheckedAt):' · Update check pending')+(pending?' · Refresh available':'');
+      toggle.setAttribute('aria-label',toggle.textContent+'. Open build details and refresh controls.');
+    }
+    updateVersionLabel();
+    if(detailedVersion)setInterval(updateVersionLabel,60000);
+    function open(show=true) {
+      panel.hidden=!show;toggle.setAttribute('aria-expanded',String(show));
+      if(show){
+        shadowTray.querySelector('strong').textContent=pending?'Update available':release.app+' version';
+        summary.textContent=detailedVersion?(pending?'New build ':'Displayed build ')+(pending||release).id.slice(0,8)+' · '+time((pending||release).builtAt):(pending?'New version · ':'Current version · ')+time((pending||release).builtAt);
+        refreshButton.hidden=!(pending||problem);
+      }
+    }
+    function setProblem(message,notify=false){
+      problem=message;status.textContent=message;updateVersionLabel();
+      refreshButton.hidden=!(pending||problem);
+      if(notify && dismissed!==(pending?.id||'check'))open();
+    }
+    function prepareRefresh(origin='manual'){
+      if(composing)return {ok:false,message:'Finish composing text before updating.'};
+      if(document.querySelector('dialog[open]'))return {ok:false,message:'Finish or close the open dialog before updating.'};
+      const preserved=new Set();
+      const detail={origin,message:'',preserve:element=>{if(element)preserved.add(element);}};
+      let handlerFailed=false;
+      const onError=()=>{handlerFailed=true;};
+      window.addEventListener('error',onError);
+      let proceed;
+      try { proceed=window.dispatchEvent(new CustomEvent('app:before-refresh',{cancelable:true,detail})); }
+      finally { window.removeEventListener('error',onError); }
+      if(!proceed||handlerFailed)return {ok:false,message:detail.message||'Your current view could not be saved. Keep this window open.'};
+      for(const field of edited){
+        if(!field.isConnected){edited.delete(field);continue;}
+        if(preserved.has(field))continue;
+        if(field.isContentEditable || field.matches('textarea,input:not([type]),input:is([type=text],[type=email],[type=tel],[type=url],[type=number],[type=password],[type=date],[type=datetime-local],[type=file])') && field.value!==field.defaultValue){
+          return {ok:false,message:'Finish or save the edited field before updating.'};
+        }
+      }
+      try{
+        const containers=[];
+        for(const el of document.querySelectorAll('[id]')){
+          if(el.scrollTop||el.scrollLeft)containers.push([el.id,el.scrollLeft,el.scrollTop]);
+        }
+        const expanded=Array.from(document.querySelectorAll('details[id]'),el=>[el.id,el.open]);
+        const searches=Array.from(document.querySelectorAll('input[type=search][id]'),el=>[el.id,el.value]);
+        const focus=document.activeElement?.id;
+        history.replaceState({...history.state,appReleaseView:{route:location.href,x:scrollX,y:scrollY,containers,expanded,searches,focus,coverageDefaultVersion:detailedVersion?1:undefined}},'');
+      }catch{return {ok:false,message:'Could not preserve your position. Keep this window open and retry.'};}
+      return {ok:true,message:''};
+    }
+    const savedView=history.state?.appReleaseView;
+    if(savedView?.route===location.href){
+      const restore=()=>{
+        for(const [id,value] of savedView.searches||[]){
+          const el=document.getElementById(id);
+          if(el?.matches('input[type=search]') && el.value!==value){
+            el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+          }
+        }
+        for(const [id,expanded] of savedView.expanded||[]){
+          const el=document.getElementById(id);if(el?.matches('details'))el.open=detailedVersion&&id==='review-coverage'&&savedView.coverageDefaultVersion!==1?true:expanded;
+        }
+        for(const [id,x,y] of savedView.containers||[]){
+          const el=document.getElementById(id);if(el){el.scrollLeft=x;el.scrollTop=y;}
+        }
+        if(savedView.focus)document.getElementById(savedView.focus)?.focus({preventScroll:true});
+        window.scrollTo(savedView.x,savedView.y);
+        try{const {appReleaseView,...rest}=history.state||{};history.replaceState(rest,'');}catch{}
+      };
+      if(document.readyState==='complete')requestAnimationFrame(restore);
+      else window.addEventListener('load',()=>requestAnimationFrame(restore),{once:true});
+    }
+    function refresh(origin='manual'){
+      if(navigating)return false;
+      if(origin==='auto'&&(!automatic||!pending||document.hidden||window.__markTreeNativeHandoff===true))return false;
+      if(origin==='auto'){
+        try{
+          if(sessionStorage.getItem(attemptKey)===pending.id){
+            setProblem('The installed page still reports the previous build. Refresh when the new page is ready.',true);
+            return false;
+          }
+        }catch{setProblem('Automatic updating needs tab storage to prevent repeated reloads. Refresh manually.',true);return false;}
+      }
+      const decision=prepareRefresh(origin);
+      if(!decision.ok){blockedUntil=Date.now()+15000;setProblem(decision.message,true);return false;}
+      if(pending){
+        try{sessionStorage.setItem(attemptKey,pending.id);}
+        catch{if(origin==='auto'){setProblem('Could not record this update attempt. Refresh manually.',true);return false;}}
+      }
+      navigating=true;
+      try{location.reload();}
+      catch{navigating=false;setProblem('The page could not reload. Try Refresh again.',true);return false;}
+      setTimeout(()=>{
+        if(navigating){navigating=false;setProblem('The reload did not finish. Your current view is still open.',true);}
+      },8000);
+      return true;
+    }
+    function setAutoUpdate(value){
+      automatic=development&&Boolean(value);
+      checkbox.checked=automatic;
+      try{localStorage.setItem(preferenceKey,automatic?'on':'off');}
+      catch{status.textContent='This preference applies to this window.';}
+      if(pending&&automatic){blockedUntil=0;refresh('auto');}
+      return automatic;
+    }
+    function check(manual=false){
+      if(navigating)return Promise.resolve(false);
+      if(manual){open();status.textContent='Checking…';}
+      if(checking)return checking;
+      if(!manual&&Date.now()<nextProbe)return Promise.resolve(false);
+      checking=new Promise(resolve=>{
+        const link=document.createElement('link'),url=new URL(release.marker,location.href);
+        url.searchParams.set('check',Date.now()+'-'+(++cycle));link.rel='stylesheet';link.href=url.href;
+        let done=false;
+        function finish(ok){
+          if(done)return;done=true;clearTimeout(timer);
+          const raw=ok?getComputedStyle(probe).getPropertyValue('--app-release-marker').trim().replace(/^["']|["']$/g,''):'';
+          link.remove();checking=null;
+          const [id,builtAt]=raw.split('|'),date=Date.parse(builtAt);
+          if(!id||!Number.isFinite(date)){
+            lastCheckResult=false;lastCheckedAt=Date.now();
+            nextProbe=Date.now()+Math.min(300000,5000*2**Math.min(checkFailures++,6));
+            setProblem('Could not check this version. Checking again automatically.',manual);resolve(false);return;
+          }
+          nextProbe=0;checkFailures=0;lastCheckResult=true;lastCheckedAt=Date.now();
+          if(id!==release.id&&date>currentTime){
+            if(pending?.id!==id){problem='';blockedUntil=0;dismissed='';}
+            pending={id,builtAt};toggle.textContent='Update available';
+            if(automatic&&!document.hidden&&(manual||Date.now()>=blockedUntil))refresh('auto');
+            else if(!automatic||problem){if(!panel.hidden||dismissed!==id)open();status.textContent=problem;}
+          }else{
+            pending=null;dismissed='';problem='';blockedUntil=0;refreshButton.hidden=true;toggle.textContent='Version';
+            if(!panel.hidden){open();status.textContent='Up to date';}
+          }
+          updateVersionLabel();
+          resolve(true);
+        }
+        const timer=setTimeout(()=>finish(false),5000);
+        link.onload=()=>finish(true);link.onerror=()=>finish(false);document.head.append(link);
+      });
+      return checking;
+    }
+    let retryTimer;
+    function retryAfterEdit(){
+      if(!pending||!automatic||!blockedUntil||navigating)return;
+      clearTimeout(retryTimer);
+      retryTimer=setTimeout(()=>{if(pending&&automatic&&!document.hidden)refresh('auto');},1200);
+    }
+    for(const event of ['click','focusout','compositionend','app:update-ready'])document.addEventListener(event,retryAfterEdit);
+    checkbox.onchange=()=>setAutoUpdate(checkbox.checked);
+    window.addEventListener('storage',event=>{
+      if(event.key!==preferenceKey)return;
+      automatic=development&&event.newValue!=='off';checkbox.checked=automatic;
+      if(automatic&&pending)refresh('auto');
+    });
+    toggle.onclick=()=>{if(!panel.hidden){open(false);return;}open();check(true);};
+    function dismiss(){dismissed=pending?.id||'check';open(false);}
+    shadowTray.querySelector('.dismiss').onclick=()=>{dismiss();toggle.focus({preventScroll:true});};
+    shadowTray.querySelector('.check').onclick=()=>check(true);
+    refreshButton.onclick=()=>refresh('manual');
+    panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss();toggle.focus({preventScroll:true});}});
+    window.AppUpdates={check:()=>check(true),refresh:()=>refresh('manual'),prepareRefresh,
+      prepareNativeHandoff:()=>{const {ok,message}=prepareRefresh('native');return {ok,reason:message};},
+      setAutoUpdate,get autoUpdate(){return automatic;},
+      version:Object.freeze({app:release.app,id:release.id,builtAt:release.builtAt,channel:release.channel||'stable'})};
+    window.addEventListener('focus',()=>check());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+    setInterval(()=>{if(!document.hidden)check();},30000);
+    check();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})({"id": "ee9c3c7e7b4d163bfa9684c150841be69757fbd8fe0be1c38a47a9905585e642", "builtAt": "2026-12-06T22:44:44.642Z", "app": "My Network", "channel": "development", "marker": "../assets/my-network-version/release.css"});</script><!-- app-update:end --></body></html>

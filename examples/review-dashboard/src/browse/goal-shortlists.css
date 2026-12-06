@@ -1,0 +1,19 @@
+.shortlist-page {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.shortlist-page .goal-card{min-width:0;margin:0}
+.shortlist-page .goal-secondary{padding:10px 14px}
+.shortlist-page .goal-secondary>summary{cursor:pointer;list-style-position:inside;font-weight:600}
+.shortlist-page .goal-secondary>summary .goal-status{margin-left:8px;font-size:12px;font-weight:400}
+.shortlist-items{list-style:none;padding:0;margin:0}
+.shortlist-items li{padding:8px 0;border-bottom:1px solid var(--ui-border,#d8dce0)}
+.shortlist-items strong,.shortlist-items small,.shortlist-items li>a{display:block}
+.shortlist-items small{color:var(--ui-secondary,#647181);font-size:13px}
+.shortlist-items p,.shortlist-page details>p{margin:4px 0;font-size:14px}
+.goal-shortlist details{margin:8px 0}
+.goal-shortlist summary,.goal-backup summary{cursor:pointer}
+.goal-shortlist form{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:8px 0}
+.goal-shortlist form label{display:grid}
+.goal-shortlist button{margin:2px 4px 2px 0}
+.goal-shortlist .draft-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto}
+#shortlist-notice:empty{display:none}
+.goal-backup{margin:18px 0}
+@media(max-width:720px){.shortlist-page{grid-template-columns:minmax(0,1fr)}}

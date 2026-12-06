@@ -1,0 +1,291 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="light dark"><title>Project tickets · My Network</title>
+<style>
+:root{font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#243b35;background:#f5f6f2;--line:#d9dfd8;--surface:#fff;--muted:#586c64;--accent:#215b47}*{box-sizing:border-box}body{margin:0}main{max-width:1200px;margin:auto;padding:24px}nav{display:flex;gap:20px;font-size:13px;flex-wrap:wrap}a{color:var(--accent)}h1{font-size:29px;font-weight:620;letter-spacing:-.6px;margin:24px 0 3px}p{margin:5px 0}header{margin-bottom:18px}.muted,small{color:var(--muted)}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em}.filters{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:minmax(180px,2fr) repeat(4,minmax(110px,1fr));gap:10px}label{display:grid;gap:4px;font-size:12px;color:var(--muted)}input,select,button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:8px 10px;min-height:38px;max-width:100%}button{cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #779f84;outline-offset:3px}.toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;margin:12px 0;font-size:13px;flex-wrap:wrap}.toolbar button{min-height:32px;padding:4px 10px}.list{display:grid;gap:8px}.ticket{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}.ticket summary{display:grid;grid-template-columns:90px minmax(180px,1fr) 120px 100px;gap:12px;padding:12px 14px;align-items:start;cursor:pointer;list-style:none}.ticket summary::-webkit-details-marker{display:none}.ticket summary .title:before{content:'▸';display:inline-block;width:16px;color:var(--muted)}.ticket[open] summary .title:before{content:'▾'}.title{font-weight:570}.id{font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);padding-left:16px}.state{font-size:12px;border-radius:5px;padding:3px 8px;background:#edf2ec;text-align:center}.state.blocked{background:#fff0d4;color:#7d551c}.state.active{background:#e0edf9;color:#22577f}.state.finished{background:#ecefed;color:#5b665e}.detail{border-top:1px solid var(--line);padding:14px 18px 18px}.description{white-space:pre-wrap;overflow-wrap:anywhere;max-width:95ch;margin:0}.detail h2{font-size:13px;margin:18px 0 6px;font-weight:600}.deps{margin:0;padding-left:20px}.note{font-size:12px;color:var(--muted);max-width:100ch}.empty{text-align:center;padding:35px;border:1px dashed var(--line);border-radius:10px}.path{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.guide{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}.guide summary{cursor:pointer;font-size:13px}.pager{display:flex;align-items:center;gap:8px}.counter{font-variant-numeric:tabular-nums;display:inline-flex;gap:4px;align-items:center}.pager{flex-wrap:wrap}.pager button[aria-current=page]{font-weight:700;text-decoration:underline}#counts{display:flex;gap:14px;flex-wrap:wrap;margin:13px 0;font-size:13px}.counts-key{color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:850px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.search{grid-column:1/-1}.ticket summary{grid-template-columns:75px 1fr 90px}.owner{display:none}}@media(max-width:520px){main{padding:16px}.ticket summary{grid-template-columns:1fr 85px;gap:5px 10px}.ticket summary>.id{grid-column:1/-1}.filters{padding:10px}.title{font-size:14px}h1{font-size:26px}}
+@media(prefers-color-scheme:dark){:root{color:#dbe7df;background:#17221e;--line:#39483f;--surface:#202d26;--muted:#a9bbb0;--accent:#9ad0ae}.state{background:#34483c}.state.blocked{background:#4e4027;color:#f0d3a5}.state.active{background:#263f50;color:#b3d6ee}.state.finished{background:#35423a;color:#bcc9c0}}
+</style>
+<main><nav aria-label="Project navigation"><a href="index.html">Project index</a><a href="Project.html">Project phases</a><a href="Tickets.html">Task queue</a></nav><header><h1>Project tickets</h1><p class="muted">Persistent work queue · local, read-only snapshot</p><p id="stamp" class="note"></p></header>
+<div id="counts" aria-label="Queue summary"></div>
+<section class="filters" aria-label="Filter tickets"><label class="search">Search tickets<input id="query" type="search" placeholder="Title, ID, notes, or label" autocomplete="off"></label><label>Status<select id="status"><option value="unfinished">Unfinished</option><option value="">All statuses</option></select></label><label>Queue<select id="readiness"><option value="">Any queue state</option><option value="ready">Ready</option><option value="blocked">Blocked</option><option value="active">Marked in progress</option><option value="deferred">Deferred</option><option value="finished">Finished</option></select></label><label>Owner<select id="owner"><option value="">All owners</option></select></label><label>Type<select id="type"><option value="">All types</option></select></label></section>
+<div class="toolbar"><span id="resultCount" role="status" aria-live="polite" tabindex="-1"></span><div class="pager"><button id="clear">Clear filters</button><button id="prevTop" aria-label="Previous page">Previous</button><span id="pageTop" class="counter"></span><button id="nextTop" aria-label="Next page">Next</button></div></div>
+<section id="list" class="list" aria-label="Tickets"></section>
+<div class="toolbar"><p class="note">Queued work is saved, not automatically running. “In progress” is a ticket status, not proof of a live agent.</p><div class="pager"><button id="prevBottom" aria-label="Previous page">Previous</button><span id="pageBottom" class="counter"></span><button id="nextBottom" aria-label="Next page">Next</button></div></div>
+<details class="guide"><summary>How this view stays current</summary><p class="note">Beads is the editable source. This page embeds one exported snapshot; reloading this HTML does not query Beads. After creating or changing tickets, run the project’s snapshot-refresh command and reopen or reload this file. There are no pretend save buttons or cloud requests here.</p><p class="note">Ready means an unfinished, non-deferred ticket has no unresolved blocking dependency in this snapshot. Parent/child and related links do not themselves block work. Missing dependency records are shown as unresolved.</p><p class="note">Source snapshot:</p><pre class="path">tickets.json</pre><p class="note">Viewer rebuild (after refreshing the JSON from Beads):</p><pre class="path">python3 tools/beads_viewer/build.py INPUT_JSON OUTPUT_HTML</pre></details>
+</main><script id="snapshot" type="application/json">{"issues": [{"id": "sample-1", "title": "Create the source fixture", "status": "closed", "assignee": "Demo curator", "issue_type": "task", "priority": 1, "labels": ["fixture"], "dependencies": []}, {"id": "sample-2", "title": "Check two roster observations", "status": "open", "assignee": "Demo reviewer", "issue_type": "task", "priority": 1, "labels": ["review"], "dependencies": ["sample-1"]}, {"id": "sample-3", "title": "Publish the next example batch", "status": "open", "assignee": "Demo curator", "issue_type": "feature", "priority": 2, "labels": ["publication"], "dependencies": ["sample-2"]}], "generated_at": "2025-06-01T10:00:00Z"}</script><script>
+'use strict';
+function isDone(issue){return ['closed','done','completed','cancelled','canceled'].includes(issue.status);}
+function dependencies(issue){return (issue.dependencies||[]).map(d=>typeof d==='string'?{id:d,type:'blocks'}:{id:d.depends_on_id||d.dependency_id||d.target_id||d.id,type:d.type||d.dependency_type||'blocks'}).filter(d=>d.id&&['blocks','blocked_by','depends_on','dependency'].includes(d.type));}
+function blockers(issue,byId){return dependencies(issue).filter(d=>!byId[d.id]||!isDone(byId[d.id]));}
+function readiness(issue,byId){if(isDone(issue))return 'finished';if(issue.status==='blocked'||blockers(issue,byId).length)return 'blocked';if(['deferred','pinned','draft'].includes(issue.status))return 'deferred';if(issue.status==='in_progress')return 'active';return 'ready';}
+function filterIssues(issues,filters){const byId=Object.fromEntries(issues.map(i=>[i.id,i]));const words=(filters.query||'').toLowerCase().trim().split(/\s+/).filter(Boolean);return issues.filter(i=>{const state=readiness(i,byId);const hay=[i.id,i.title,i.description,i.assignee,i.issue_type,...(i.labels||[])].join(' ').toLowerCase();return words.every(w=>hay.includes(w))&&(!filters.status||(filters.status==='unfinished'?!isDone(i):i.status===filters.status))&&(!filters.owner||(i.assignee||'Unassigned')===filters.owner)&&(!filters.type||i.issue_type===filters.type)&&(!filters.readiness||state===filters.readiness);}).sort((a,b)=>(Number(a.priority??2)-Number(b.priority??2))||String(a.id).localeCompare(String(b.id)));}
+if(typeof module!=='undefined')module.exports={isDone,dependencies,blockers,readiness,filterIssues};
+
+const data=JSON.parse(document.getElementById('snapshot').textContent), issues=data.issues, byId=Object.fromEntries(issues.map(i=>[i.id,i]));
+const $=id=>document.getElementById(id);let page=1;const pageSize=50;
+function element(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e;}
+function selectOptions(id,values){for(const value of [...new Set(values)].sort()){const o=element('option',value.replaceAll('_',' '));o.value=value;$(id).append(o);}}
+selectOptions('status',issues.map(i=>i.status||'open'));selectOptions('owner',issues.map(i=>i.assignee||'Unassigned'));selectOptions('type',issues.map(i=>i.issue_type||'task'));
+$('stamp').textContent=`Exported ${data.generated_at||'at an unrecorded time'}. Snapshot may be stale; see refresh instructions below.`;
+const countStates={ready:0,blocked:0,active:0,deferred:0,finished:0};for(const i of issues)countStates[readiness(i,byId)]++;
+for(const [k,label] of [['ready','ready'],['blocked','blocked'],['active','marked in progress'],['deferred','deferred'],['finished','finished']]){$('counts').append(element('span',`${countStates[k]} ${label}`));}
+function card(i){const d=element('details',undefined,'ticket');d.id='ticket-'+i.id;const sum=element('summary');sum.append(element('span',i.id,'id'));const title=element('div');title.append(element('span',i.title||'(Untitled)','title'));title.append(element('div',`P${i.priority??2} · ${(i.issue_type||'task').replaceAll('_',' ')}${(i.labels||[]).length?' · '+i.labels.join(', '):''}`,'meta'));sum.append(title,element('span',i.assignee||'Unassigned','owner muted'));const state=readiness(i,byId);sum.append(element('span',state==='active'?'In progress':state[0].toUpperCase()+state.slice(1),'state '+state));d.append(sum);const detail=element('div',undefined,'detail');detail.append(element('p',i.description||'No description recorded.','description'));const deps=dependencies(i);if(deps.length){detail.append(element('h2','Blocking dependencies'));const ul=element('ul',undefined,'deps');for(const dep of deps){const li=element('li');const other=byId[dep.id];if(other){const a=element('a',`${other.id} · ${other.title}`);a.href='#ticket-'+other.id;a.addEventListener('click',ev=>{ev.preventDefault();reveal(other.id);});li.append(a,document.createTextNode(isDone(other)?' — finished':' — unresolved'));}else li.textContent=dep.id+' — not in this snapshot (unresolved)';ul.append(li);}detail.append(ul);}detail.append(element('p',`Recorded status: ${i.status||'open'}. Owner: ${i.assignee||'Unassigned'}.`,'note'));d.append(detail);return d;}
+function render(){const filtered=filterIssues(issues,Object.fromEntries(['query','status','owner','type','readiness'].map(id=>[id,$(id).value])));const totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.max(1,Math.min(page,totalPages));$('resultCount').textContent=`${filtered.length} of ${issues.length} tickets${filtered.length?' · '+((page-1)*pageSize+1)+'–'+Math.min(page*pageSize,filtered.length):''}`;$('list').replaceChildren();for(const i of filtered.slice((page-1)*pageSize,page*pageSize))$('list').append(card(i));if(!filtered.length)$('list').append(element('p','No tickets match these filters.','empty'));for(const pos of ['Top','Bottom']){renderPageNumbers($('page'+pos),totalPages);$('prev'+pos).hidden=$('next'+pos).hidden=totalPages===1;$('prev'+pos).disabled=page===1;$('next'+pos).disabled=page===totalPages;}}
+function renderPageNumbers(target,total) {
+  target.replaceChildren();
+  if(total===1)return;
+  const visible=new Set([1,total]);
+  for(let n=Math.max(1,page-2);n<=Math.min(total,page+2);n++)visible.add(n);
+  let previous=0;
+  for(const n of [...visible].sort((a,b)=>a-b)){
+    if(previous && n>previous+1)target.append(document.createTextNode('…'));
+    const b=element('button',String(n));
+    b.setAttribute('aria-label','Page '+n+' of '+total);
+    if(n===page)b.setAttribute('aria-current','page');
+    b.addEventListener('click',()=>{page=n;render();$('resultCount').focus();$('resultCount').scrollIntoView({block:'start'});});
+    target.append(b);previous=n;
+  }
+}
+function clear(){for(const id of ['query','status','owner','type','readiness'])$(id).value='';page=1;render();}
+function reveal(id){clear();const ordered=filterIssues(issues,{});page=Math.floor(ordered.findIndex(i=>i.id===id)/pageSize)+1;render();const e=$('ticket-'+id);if(e){e.open=true;e.scrollIntoView({block:'center',behavior:'smooth'});e.querySelector('summary').focus();}}
+for(const id of ['query','status','owner','type','readiness'])$(id).addEventListener(id==='query'?'input':'change',()=>{page=1;render();});$('clear').addEventListener('click',clear);for(const pos of ['Top','Bottom']){for(const [action,delta] of [['prev',-1],['next',1]])$(action+pos).addEventListener('click',()=>{page+=delta;render();$('resultCount').focus();$('resultCount').scrollIntoView({block:'start'});});}render();
+const selectedIssue=new URLSearchParams(location.search).get("issue");if(selectedIssue&&Object.hasOwn(byId,selectedIssue))reveal(selectedIssue);
+</script><!-- app-update:start --><script>(function installAppUpdates(release) {
+  if (window.AppUpdates) return;
+  function mount() {
+    const time = value => new Intl.DateTimeFormat(undefined, {
+      month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit', second:'2-digit', timeZoneName:'short'
+    }).format(new Date(value));
+    const currentTime = Date.parse(release.builtAt);
+    const development = release.channel === 'development';
+    const detailedVersion = release.app === 'Knowledge Progress page';
+    const preferenceKey = 'development-auto-update:' + release.app;
+    const attemptKey = preferenceKey + ':attempt:' + location.pathname + location.search;
+    let automatic = development;
+    try { automatic = development && localStorage.getItem(preferenceKey) !== 'off'; } catch {}
+
+    const host = document.createElement('div');
+    host.setAttribute('data-app-version-control', '');
+    if(detailedVersion)host.setAttribute('data-version-detail','');
+    const shadow = host.attachShadow({mode:'open'});
+    shadow.innerHTML = `<style>
+      :host{display:inline-flex;align-items:center;font:12px/1.4 system-ui;color:CanvasText;color-scheme:light dark;z-index:5}
+      :host([data-floating]){position:fixed;right:10px;bottom:9px}
+      button{font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,CanvasText 24%,transparent);border-radius:6px;background:Canvas;padding:4px 9px}
+      button:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+      .version{white-space:nowrap;color:color-mix(in srgb,CanvasText 80%,Canvas)}
+      :host([data-version-detail]) .version{white-space:normal;font-size:10px;line-height:1.35;text-align:left;max-width:calc(100vw - 28px)}
+      .notice{margin:0;position:fixed;inset:auto 16px 16px auto;z-index:2147483645;width:max-content;min-width:208px;max-width:calc(100vw - 36px);box-sizing:border-box;border:1px solid color-mix(in srgb,CanvasText 22%,transparent);background:Canvas;color:CanvasText;border-radius:10px;box-shadow:0 4px 18px #0002;padding:12px 14px;text-align:left;letter-spacing:normal;text-transform:none;font:13px/1.45 system-ui}
+      .notice[hidden]{display:none}.dismiss{position:absolute;top:7px;right:8px;border:0;background:transparent;padding:2px 6px;font-size:16px}
+      strong{display:block;padding-right:24px}.summary,.status{margin:3px 0;color:color-mix(in srgb,CanvasText 78%,Canvas)}.status:empty{display:none}
+      .preference{display:flex;align-items:center;gap:6px;margin-top:8px}.preference[hidden],.primary[hidden]{display:none}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.primary{background:CanvasText;color:Canvas;border-color:CanvasText}
+    </style><button class="version" aria-haspopup="dialog" aria-expanded="false">Version</button>
+      <section class="notice" role="dialog" aria-label="App version" hidden><button class="dismiss" aria-label="Dismiss version notice">×</button>
+      <strong></strong><div class="summary"></div><div class="status" role="status"></div><label class="preference" hidden><input type="checkbox" class="auto">Auto-update development builds</label><div class="actions"><button class="primary" hidden>Refresh</button><button class="check">Check for updates</button></div></section>`;
+    const toggle=shadow.querySelector('.version'), panel=shadow.querySelector('.notice'), summary=shadow.querySelector('.summary'), status=shadow.querySelector('.status');
+    const slot=document.querySelector('[data-app-version-slot]') || document.querySelector('body > header, body > nav');
+    if (!slot) host.setAttribute('data-floating','');
+    (slot || document.body).append(host);
+    // A body-level host keeps update notices visible even in a full-screen or map-only view.
+    const tray=document.createElement('div');
+    tray.setAttribute('data-app-version-tray','');
+    tray.style.cssText='position:fixed;z-index:2147483645;inset:auto 0 0 auto;color-scheme:light dark';
+    const shadowTray=tray.attachShadow({mode:'open'});
+    shadowTray.append(shadow.querySelector('style').cloneNode(true),panel);
+    document.body.append(tray);
+    const probe=document.createElement('i');probe.hidden=true;probe.setAttribute('data-app-release-probe','');
+    document.body.append(probe);
+    const preference=shadowTray.querySelector('.preference'), checkbox=shadowTray.querySelector('.auto');
+    const refreshButton=shadowTray.querySelector('.primary');
+    preference.hidden=!development;
+    checkbox.checked=automatic;
+    let pending=null, checking=null, dismissed='', cycle=0, navigating=false, composing=false;
+    let checkFailures=0, nextProbe=0, problem='', blockedUntil=0;
+    let lastCheckResult=null,lastCheckedAt=null;
+    const edited=new Set();
+    function track(event) {
+      const el=event.target;
+      if(el.matches?.('textarea,input,[contenteditable]:not([contenteditable=false])'))edited.add(el);
+    }
+    document.addEventListener('input',track,true);
+    document.addEventListener('compositionstart',()=>{composing=true;},true);
+    document.addEventListener('compositionend',()=>{composing=false;},true);
+    toggle.title='Current version · '+time(release.builtAt);
+    function buildLabel(now=Date.now()) {
+      const minutes=Math.max(0,Math.floor((now-currentTime)/60000));
+      const state=pending?'Update ready':lastCheckResult===true?'Current':lastCheckResult===false?'Check failed':'Checking';
+      return 'Build '+release.id.slice(0,8)+' · '+state+' · built '+minutes+'m ago';
+    }
+    function updateVersionLabel(){
+      if(!detailedVersion)return;
+      toggle.textContent=buildLabel();
+      toggle.title='Displayed build '+release.id+' · '+time(release.builtAt)+(lastCheckedAt?' · Last update check '+time(lastCheckedAt):' · Update check pending')+(pending?' · Refresh available':'');
+      toggle.setAttribute('aria-label',toggle.textContent+'. Open build details and refresh controls.');
+    }
+    updateVersionLabel();
+    if(detailedVersion)setInterval(updateVersionLabel,60000);
+    function open(show=true) {
+      panel.hidden=!show;toggle.setAttribute('aria-expanded',String(show));
+      if(show){
+        shadowTray.querySelector('strong').textContent=pending?'Update available':release.app+' version';
+        summary.textContent=detailedVersion?(pending?'New build ':'Displayed build ')+(pending||release).id.slice(0,8)+' · '+time((pending||release).builtAt):(pending?'New version · ':'Current version · ')+time((pending||release).builtAt);
+        refreshButton.hidden=!(pending||problem);
+      }
+    }
+    function setProblem(message,notify=false){
+      problem=message;status.textContent=message;updateVersionLabel();
+      refreshButton.hidden=!(pending||problem);
+      if(notify && dismissed!==(pending?.id||'check'))open();
+    }
+    function prepareRefresh(origin='manual'){
+      if(composing)return {ok:false,message:'Finish composing text before updating.'};
+      if(document.querySelector('dialog[open]'))return {ok:false,message:'Finish or close the open dialog before updating.'};
+      const preserved=new Set();
+      const detail={origin,message:'',preserve:element=>{if(element)preserved.add(element);}};
+      let handlerFailed=false;
+      const onError=()=>{handlerFailed=true;};
+      window.addEventListener('error',onError);
+      let proceed;
+      try { proceed=window.dispatchEvent(new CustomEvent('app:before-refresh',{cancelable:true,detail})); }
+      finally { window.removeEventListener('error',onError); }
+      if(!proceed||handlerFailed)return {ok:false,message:detail.message||'Your current view could not be saved. Keep this window open.'};
+      for(const field of edited){
+        if(!field.isConnected){edited.delete(field);continue;}
+        if(preserved.has(field))continue;
+        if(field.isContentEditable || field.matches('textarea,input:not([type]),input:is([type=text],[type=email],[type=tel],[type=url],[type=number],[type=password],[type=date],[type=datetime-local],[type=file])') && field.value!==field.defaultValue){
+          return {ok:false,message:'Finish or save the edited field before updating.'};
+        }
+      }
+      try{
+        const containers=[];
+        for(const el of document.querySelectorAll('[id]')){
+          if(el.scrollTop||el.scrollLeft)containers.push([el.id,el.scrollLeft,el.scrollTop]);
+        }
+        const expanded=Array.from(document.querySelectorAll('details[id]'),el=>[el.id,el.open]);
+        const searches=Array.from(document.querySelectorAll('input[type=search][id]'),el=>[el.id,el.value]);
+        const focus=document.activeElement?.id;
+        history.replaceState({...history.state,appReleaseView:{route:location.href,x:scrollX,y:scrollY,containers,expanded,searches,focus,coverageDefaultVersion:detailedVersion?1:undefined}},'');
+      }catch{return {ok:false,message:'Could not preserve your position. Keep this window open and retry.'};}
+      return {ok:true,message:''};
+    }
+    const savedView=history.state?.appReleaseView;
+    if(savedView?.route===location.href){
+      const restore=()=>{
+        for(const [id,value] of savedView.searches||[]){
+          const el=document.getElementById(id);
+          if(el?.matches('input[type=search]') && el.value!==value){
+            el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+          }
+        }
+        for(const [id,expanded] of savedView.expanded||[]){
+          const el=document.getElementById(id);if(el?.matches('details'))el.open=detailedVersion&&id==='review-coverage'&&savedView.coverageDefaultVersion!==1?true:expanded;
+        }
+        for(const [id,x,y] of savedView.containers||[]){
+          const el=document.getElementById(id);if(el){el.scrollLeft=x;el.scrollTop=y;}
+        }
+        if(savedView.focus)document.getElementById(savedView.focus)?.focus({preventScroll:true});
+        window.scrollTo(savedView.x,savedView.y);
+        try{const {appReleaseView,...rest}=history.state||{};history.replaceState(rest,'');}catch{}
+      };
+      if(document.readyState==='complete')requestAnimationFrame(restore);
+      else window.addEventListener('load',()=>requestAnimationFrame(restore),{once:true});
+    }
+    function refresh(origin='manual'){
+      if(navigating)return false;
+      if(origin==='auto'&&(!automatic||!pending||document.hidden||window.__markTreeNativeHandoff===true))return false;
+      if(origin==='auto'){
+        try{
+          if(sessionStorage.getItem(attemptKey)===pending.id){
+            setProblem('The installed page still reports the previous build. Refresh when the new page is ready.',true);
+            return false;
+          }
+        }catch{setProblem('Automatic updating needs tab storage to prevent repeated reloads. Refresh manually.',true);return false;}
+      }
+      const decision=prepareRefresh(origin);
+      if(!decision.ok){blockedUntil=Date.now()+15000;setProblem(decision.message,true);return false;}
+      if(pending){
+        try{sessionStorage.setItem(attemptKey,pending.id);}
+        catch{if(origin==='auto'){setProblem('Could not record this update attempt. Refresh manually.',true);return false;}}
+      }
+      navigating=true;
+      try{location.reload();}
+      catch{navigating=false;setProblem('The page could not reload. Try Refresh again.',true);return false;}
+      setTimeout(()=>{
+        if(navigating){navigating=false;setProblem('The reload did not finish. Your current view is still open.',true);}
+      },8000);
+      return true;
+    }
+    function setAutoUpdate(value){
+      automatic=development&&Boolean(value);
+      checkbox.checked=automatic;
+      try{localStorage.setItem(preferenceKey,automatic?'on':'off');}
+      catch{status.textContent='This preference applies to this window.';}
+      if(pending&&automatic){blockedUntil=0;refresh('auto');}
+      return automatic;
+    }
+    function check(manual=false){
+      if(navigating)return Promise.resolve(false);
+      if(manual){open();status.textContent='Checking…';}
+      if(checking)return checking;
+      if(!manual&&Date.now()<nextProbe)return Promise.resolve(false);
+      checking=new Promise(resolve=>{
+        const link=document.createElement('link'),url=new URL(release.marker,location.href);
+        url.searchParams.set('check',Date.now()+'-'+(++cycle));link.rel='stylesheet';link.href=url.href;
+        let done=false;
+        function finish(ok){
+          if(done)return;done=true;clearTimeout(timer);
+          const raw=ok?getComputedStyle(probe).getPropertyValue('--app-release-marker').trim().replace(/^["']|["']$/g,''):'';
+          link.remove();checking=null;
+          const [id,builtAt]=raw.split('|'),date=Date.parse(builtAt);
+          if(!id||!Number.isFinite(date)){
+            lastCheckResult=false;lastCheckedAt=Date.now();
+            nextProbe=Date.now()+Math.min(300000,5000*2**Math.min(checkFailures++,6));
+            setProblem('Could not check this version. Checking again automatically.',manual);resolve(false);return;
+          }
+          nextProbe=0;checkFailures=0;lastCheckResult=true;lastCheckedAt=Date.now();
+          if(id!==release.id&&date>currentTime){
+            if(pending?.id!==id){problem='';blockedUntil=0;dismissed='';}
+            pending={id,builtAt};toggle.textContent='Update available';
+            if(automatic&&!document.hidden&&(manual||Date.now()>=blockedUntil))refresh('auto');
+            else if(!automatic||problem){if(!panel.hidden||dismissed!==id)open();status.textContent=problem;}
+          }else{
+            pending=null;dismissed='';problem='';blockedUntil=0;refreshButton.hidden=true;toggle.textContent='Version';
+            if(!panel.hidden){open();status.textContent='Up to date';}
+          }
+          updateVersionLabel();
+          resolve(true);
+        }
+        const timer=setTimeout(()=>finish(false),5000);
+        link.onload=()=>finish(true);link.onerror=()=>finish(false);document.head.append(link);
+      });
+      return checking;
+    }
+    let retryTimer;
+    function retryAfterEdit(){
+      if(!pending||!automatic||!blockedUntil||navigating)return;
+      clearTimeout(retryTimer);
+      retryTimer=setTimeout(()=>{if(pending&&automatic&&!document.hidden)refresh('auto');},1200);
+    }
+    for(const event of ['click','focusout','compositionend','app:update-ready'])document.addEventListener(event,retryAfterEdit);
+    checkbox.onchange=()=>setAutoUpdate(checkbox.checked);
+    window.addEventListener('storage',event=>{
+      if(event.key!==preferenceKey)return;
+      automatic=development&&event.newValue!=='off';checkbox.checked=automatic;
+      if(automatic&&pending)refresh('auto');
+    });
+    toggle.onclick=()=>{if(!panel.hidden){open(false);return;}open();check(true);};
+    function dismiss(){dismissed=pending?.id||'check';open(false);}
+    shadowTray.querySelector('.dismiss').onclick=()=>{dismiss();toggle.focus({preventScroll:true});};
+    shadowTray.querySelector('.check').onclick=()=>check(true);
+    refreshButton.onclick=()=>refresh('manual');
+    panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss();toggle.focus({preventScroll:true});}});
+    window.AppUpdates={check:()=>check(true),refresh:()=>refresh('manual'),prepareRefresh,
+      prepareNativeHandoff:()=>{const {ok,message}=prepareRefresh('native');return {ok,reason:message};},
+      setAutoUpdate,get autoUpdate(){return automatic;},
+      version:Object.freeze({app:release.app,id:release.id,builtAt:release.builtAt,channel:release.channel||'stable'})};
+    window.addEventListener('focus',()=>check());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+    setInterval(()=>{if(!document.hidden)check();},30000);
+    check();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})({"id": "ee9c3c7e7b4d163bfa9684c150841be69757fbd8fe0be1c38a47a9905585e642", "builtAt": "2026-12-06T22:44:44.642Z", "app": "My Network", "channel": "development", "marker": "assets/my-network-version/release.css"});</script><!-- app-update:end --></html>

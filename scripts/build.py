@@ -7,6 +7,7 @@ from pathlib import Path
 import tempfile
 from string import Template
 from entries import project
+from catchups import build_planning, demo_rows
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "index.html"
 COLUMNS = ["person", "kind", "note", "source"]
@@ -37,6 +38,7 @@ def make_demo(root):
     with transcript.open("a") as f:
         f.write("Remy: Bring the star chart too.\nSol: #to-do #astronomy\nRemy: The north gate is the observing entrance. #fieldnote\nRemy: https://example.org/night-sky\n")
         f.write("Remy: I build exhibits at Lantern Lab.\nRemy: I started a neighborhood stargazing club today.\n")
+    demo_rows(root)
     messages = [
         ("r1","Remy Vale","I can bring a telescope to the park on Friday.",None),
         ("r2","Remy Vale","Bring the star chart too.",None),
@@ -65,8 +67,9 @@ def build(root, view="ordinary"):
     data["workspace"] = identity.read_text().strip()
     assets = TEMPLATE.parent
     payload = json.dumps(data, ensure_ascii=True).replace("<", r"\u003c")
+    feed_link = build_planning(root, view, data, assets)
     page = Template(TEMPLATE.read_text(encoding="utf-8")).substitute(
-        data=payload, styles=(assets/"styles.css").read_text(), script=(assets/"app.js").read_text())
+        data=payload, feed_link=feed_link, styles=(assets/"styles.css").read_text(), script=(assets/"app.js").read_text())
     filename = "index.html" if view == "ordinary" else view + ".html"
     with tempfile.NamedTemporaryFile(mode="w", dir=root, encoding="utf-8",delete=False) as tmp:
         tmp.write(page)

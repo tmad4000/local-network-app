@@ -1,0 +1,35 @@
+[
+  {
+    "id": "finding:synthetic:0001",
+    "title": "Community room suggestions",
+    "mode": "window",
+    "start": "2026-12-06",
+    "end": "2026-12-13",
+    "importance": 2,
+    "sourceLabel": "Fictional finding",
+    "sourceUrl": "Review.html#search=finding:synthetic:0001",
+    "reason": "Review this invented finding before following up."
+  },
+  {
+    "id": "finding:synthetic:0002",
+    "title": "Send the workshop outline",
+    "mode": "deadline",
+    "start": "",
+    "end": "2026-12-10",
+    "importance": 3,
+    "sourceLabel": "Fictional finding",
+    "sourceUrl": "Review.html#search=finding:synthetic:0002",
+    "reason": "Review this invented finding before following up."
+  },
+  {
+    "id": "finding:synthetic:0005",
+    "title": "Introduce the mural team",
+    "mode": "none",
+    "start": "",
+    "end": "",
+    "importance": 1,
+    "sourceLabel": "Fictional finding",
+    "sourceUrl": "Review.html#search=finding:synthetic:0005",
+    "reason": "Review this invented finding before following up."
+  }
+]
