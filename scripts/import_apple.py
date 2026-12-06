@@ -10,6 +10,10 @@ from contextlib import closing
 from pathlib import Path
 
 
+from contact_names import lookup
+from resources import shared_urls, preview_titles
+
+
 def export(db_path, guid, person, owner, dest):
     dest=dest.resolve()
     if dest.exists():
@@ -23,6 +27,12 @@ def export(db_path, guid, person, owner, dest):
             chats=db.execute("select rowid,style from chat where guid=?",(guid,)).fetchall()
             if len(chats)!=1 or chats[0][1]!=45:
                 raise ValueError("Choose the exact GUID for one direct chat.")
+            chat_columns={r[1] for r in db.execute('pragma table_info(chat)')}
+            handle = db.execute('select chat_identifier from chat where rowid=?',(chats[0][0],)).fetchone()[0] if 'chat_identifier' in chat_columns else ''
+            if not person and handle:
+                person = lookup(handle) or handle
+            if not person:
+                raise ValueError("This chat has no identifier. Supply --person with a verified name.")
             columns={r[1] for r in db.execute('pragma table_info(message)')}
             # Only use verified plain-text bodies. Rich-text-only rows are counted and skipped.
             parent_cols=[f"nullif(m.{k},'')" for k in ('reply_to_guid','thread_originator_guid') if k in columns]
@@ -31,7 +41,8 @@ def export(db_path, guid, person, owner, dest):
             for k in ('associated_message_type','is_spam','is_corrupt','date_retracted','is_forward','item_type'):
                 if k in columns:
                     conditions.append('coalesce(m.'+k+',0)=0')
-            query=f"""select m.guid,m.is_from_me,m.text,{parent}
+            payload = "m.payload_data" if "payload_data" in columns else "null"
+            query=f"""select m.guid,m.is_from_me,m.text,{parent},{payload}
                 from message m join chat_message_join j on j.message_id=m.rowid
                 where {' and '.join(conditions)} order by m.date,m.rowid"""
             folder=stage/'transcripts'/'Messages'
@@ -41,7 +52,7 @@ def export(db_path, guid, person, owner, dest):
             seen=set()
             with (stage/'messages.jsonl').open('w',encoding='utf-8') as meta, (stage/'transcripts'/source).open('w',encoding='utf-8') as text:
                 line=1
-                for mid,outbound,body,reply in db.execute(query,(chats[0][0],)):
+                for mid,outbound,body,reply,blob in db.execute(query,(chats[0][0],)):
                     if not mid or mid in seen or outbound not in (0,1) or not body or not body.strip(' \n\r\t\ufffc'):
                         skipped+=1
                         continue
@@ -50,15 +61,19 @@ def export(db_path, guid, person, owner, dest):
                     body=body.replace('\ufffc','').strip()
                     output=f'{author}: {body}\n'
                     text.write(output)
-                    meta.write(json.dumps(dict(source=source,id=mid,author=author,text=body,line=line,reply_to=reply))+'\n')
+                    event=dict(source=source,id=mid,author=author,text=body,line=line,reply_to=reply)
+                    titles=preview_titles(blob, shared_urls(body))
+                    if titles:
+                        event['resource_titles']=titles
+                    meta.write(json.dumps(event)+'\n')
                     line+=len(output.splitlines())
                     retained+=1
             if not retained:
                 raise ValueError("This chat has no eligible plain-text messages.")
         with (stage/'people.csv').open('w',newline='',encoding='utf-8') as f:
             writer=csv.writer(f)
-            writer.writerow(['person','kind','note','source'])
-            writer.writerow([person,'Conversation','Direct conversation',source])
+            writer.writerow(['person','kind','note','source','handle'])
+            writer.writerow([person,'Conversation','Direct conversation',source,handle or ''])
         stage.rename(dest)
         return retained,skipped
     finally:
@@ -70,7 +85,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('workspace',type=Path)
     p.add_argument('--chat-guid',required=True,help='Exact native GUID of the selected direct conversation')
-    p.add_argument('--person',required=True,help='Verified display name of the other participant')
+    p.add_argument('--person',help='Owner-confirmed name, overriding the Contacts lookup or exact chat identifier')
     p.add_argument('--owner',default='You')
     p.add_argument('--database',type=Path,default=Path.home()/'Library/Messages/chat.db')
     args=p.parse_args();os.umask(0o077)

@@ -6,9 +6,10 @@ import re
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote
+from resources import shared_urls
 
 BASE = ("person", "kind", "note", "source")
-EXTRA = {"id", "asked_by", "asked_of", "status", "through", "coordination", "line", "visibility", "context"}
+EXTRA = {"id", "asked_by", "asked_of", "status", "through", "coordination", "line", "visibility", "context", "assigned_to", "handle"}
 STATES = ("Open Gestalt", "In progress", "Done", "Deferred", "Knowledge", "Archived")
 TAG = re.compile(r"(?<![\w/#&=])#([^\W\d_][\w]*(?:-[\w]+)*)")
 BRIEF = re.compile(r"(?:did you find it|are you able to find it|did you get it|are you there|any update|what.s your eta)[?!. ]*", re.I)
@@ -66,7 +67,7 @@ def project(root, view):
                 if row.get("coordination","").lower() not in ("","true","false"):
                     raise ValueError(f"Invalid coordination on CSV line {reader.line_num}.")
                 scope[row["source"]].add(visibility)
-                participants[row["source"]].update(n for n in (row["person"],row.get("asked_by"),row.get("asked_of")) if n)
+                participants[row["source"]].update(n for n in (row["person"],row.get("asked_by"),row.get("asked_of"),row.get("assigned_to")) if n)
                 rows.append(row)
     # Optional native-export supplement. IDs are unique within each conversation.
     events = {s: {} for s in paths}
@@ -83,6 +84,9 @@ def project(root, view):
                     raise ValueError(f"Invalid source line on JSONL line {number}.")
                 if e.get("reply_to") is not None and not isinstance(e["reply_to"],str):
                     raise ValueError(f"Invalid reply ID on JSONL line {number}.")
+                titles=e.get("resource_titles", {})
+                if not isinstance(titles, dict) or any(not isinstance(k,str) or not isinstance(v,str) or len(v)>240 for k,v in titles.items()):
+                    raise ValueError(f"Invalid resource titles on JSONL line {number}.")
                 source = e.get("source")
                 if source not in paths or not all(isinstance(e.get(k),str) and e[k] for k in ("id","text","author")):
                     raise ValueError(f"Invalid message on JSONL line {number}.")
@@ -113,7 +117,7 @@ def project(root, view):
             raise ValueError("Duplicate entry. Give distinct reviewed rows unique IDs.")
         item = dict(id=id, source=source, title=title, people=[], kind="Knowledge", status="", through="",
                     coordination=False, brief=bool(BRIEF.fullmatch(title.strip())), tags=[], evidence=[], context="",
-                    asked_by="", asked_of="")
+                    asked_by="", asked_of="", assigned_to="", handle="", resources=[])
         item.update(fields)
         items[id] = item
         return item
@@ -124,25 +128,28 @@ def project(root, view):
             continue
         pos = int(row["line"]) if row.get("line") else None
         id = stable("reviewed",row["id"]) if row.get("id") else stable("row",*(row[k] for k in BASE))
-        item = add(id,s,row["note"] or row["kind"],people=sorted(set(filter(None,[row["person"],row.get("asked_by"),row.get("asked_of")]))),
+        item = add(id,s,row["note"] or row["kind"],people=sorted(set(filter(None,[row["person"],row.get("asked_by"),row.get("asked_of"),row.get("assigned_to")]))),
                    kind=row["kind"],status=row.get("status",""),through=row.get("through",""),
                    coordination=row.get("coordination","").lower()=="true",context=row.get("context",""),
                    asked_by=row.get("asked_by",""),asked_of=row.get("asked_of",""),
+                   assigned_to=row.get("assigned_to",""),handle=row.get("handle",""),
                    evidence=line_context(s,pos) if pos else [])
         if pos:
             by_line.setdefault((s,pos),[]).append(item)
+    direct = {r["source"]:r["person"] for r in rows if r["kind"]=="Conversation" and r["note"]=="Direct conversation"}
     for s in allowed:
         native = events[s]
         # A supplied native stream owns tag extraction for its entire conversation.
         if native:
             stream = list(native.values())
         else:
-            stream = [dict(id=str(i),text=t,line=i) for i,t in enumerate(lines(s),1) if "#" in t]
+            stream = [dict(id=str(i),text=t,line=i) for i,t in enumerate(lines(s),1) if "#" in t or "http" in t.lower()]
         for event in stream:
             found = tags(event["text"])
-            if not found:
+            urls = shared_urls(event["text"])
+            if not found and not urls:
                 continue
-            parent = event.get("reply_to")
+            parent = event.get("reply_to") if found else None
             target = native.get(parent) if parent else event
             if target is None:  # A quoted parent is missing from this export.
                 continue
@@ -157,8 +164,20 @@ def project(root, view):
                            people=sorted(participants[s]) if len(participants[s])==1 else [],
                            evidence=line_context(s,pos) if pos else [dict(text=body,cited=True)])
                 if native:
-                    item["people"] = sorted({n for n in (target["author"],event["author"]) if n})
+                    item["people"] = sorted({n for n in (target["author"],event["author"],direct.get(s)) if n})
+            destinations = shared_urls(target["text"])
+            if destinations:
+                titles = target.get("resource_titles", {})
+                item["resources"] = [{"url":u,"title":titles.get(u) or u} for u in destinations]
+                if not linked and item["kind"]=="Knowledge":
+                    item["kind"]="Resource"
+                    if len(destinations)==1 and (item["resources"][0]["title"] != destinations[0] or target["text"].strip()==destinations[0]):
+                        item["title"]=item["resources"][0]["title"]
+            if not found:
+                continue
             item["tags"] = sorted(set(item["tags"]) | set(found))
+            if (item["kind"].lower()=="knowledge" or not linked and item["kind"]=="Resource") and {"to-do","todo"} & set(item["tags"]):
+                item["kind"]="To-do"
             if parent:
                 reply = dict(text=event["author"]+": "+event["text"],cited=False)
                 if reply not in item["evidence"]:

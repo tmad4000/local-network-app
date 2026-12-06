@@ -8,7 +8,7 @@
   function stored(k){try{return localStorage.getItem(k);}catch{return null;}}
   function restore(){const q=new URLSearchParams(location.hash.slice(1));person=q.get('person')||'';section=sections.includes(q.get('section'))?q.get('section'):sections[0];}
   function go(name,tab){location.hash=new URLSearchParams({person:name,section:tab});}
-  function status(r){return edits[r.id]?.status || r.status || (r.kind.toLowerCase()==='knowledge'?'Knowledge':'');}
+  function status(r){return edits[r.id]?.status || r.status || (['knowledge','resource'].includes(r.kind.toLowerCase())?'Knowledge':'');}
   function matches(r){
     const s=status(r),active=s==='Open Gestalt'||s==='In progress';
     if(person && !r.people.includes(person))return false;
@@ -18,13 +18,13 @@
     if(section==='Open Gestalts' && !active)return false;
     if(section==='Knowledge' && s!=='Knowledge')return false;
     if(section==='Their asks' && (s==='Knowledge'||r.kind.toLowerCase()!=='ask'||!r.asked_by||person&&r.asked_by!==person))return false;
-    if(section==='For them' && (s==='Knowledge'||r.kind.toLowerCase()!=='ask'||!r.asked_of||person&&r.asked_of!==person))return false;
-    const text=[r.title,r.context,r.source,...r.people,...r.tags.map(t=>['todo','to-do'].includes(t)?'#todo #to-do':'#'+t)].join(' ').toLowerCase();
+    if(section==='For them' && (s==='Knowledge'||(!r.asked_of&&!r.assigned_to)||person&&![r.asked_of,r.assigned_to].includes(person)))return false;
+    const text=[r.title,r.context,r.source,r.handle,...r.resources.map(link=>link.title+' '+link.url),...r.people,...r.tags.map(t=>['todo','to-do'].includes(t)?'#todo #to-do':'#'+t)].join(' ').toLowerCase();
     return $('search').value.toLowerCase().trim().split(/\s+/).every(t=>text.includes(t));
   }
   function source(r){
     $('panel-title').textContent=r.title;const panel=$('context');panel.replaceChildren();
-    for(const [label,value] of [['Status',status(r)],['Asked by',r.asked_by],['Asked of',r.asked_of],['Through',r.through]])if(value)panel.append(node('p',label+' · '+value));
+    for(const [label,value] of [['Status',status(r)],['Asked by',r.asked_by],['Asked of',r.asked_of],['Assigned to',r.assigned_to],['Contact',r.handle],['Through',r.through]])if(value)panel.append(node('p',label+' · '+value));
     if(r.context)panel.append(node('p','From the conversation · '+r.context));
     for(const e of r.evidence)panel.append(node('p',e.text,e.cited?'cited':''));
     const a=node('a','Open full conversation');a.href=data.sources.find(s=>s.name===r.source).url;panel.append(a);
@@ -48,7 +48,12 @@
   function card(r){
     const article=node('article',null,'entry');article.append(node('h3',r.title));
     if(r.context&&r.context.trim().toLowerCase()!==r.title.trim().toLowerCase())article.append(node('p','From the conversation · '+r.context,'context'));
-    const meta=node('div',null,'meta');meta.append(node('span',[r.kind,r.asked_by&&r.asked_of?r.asked_by+' → '+r.asked_of:'',r.tags.map(t=>'#'+t).join(' '),r.through?'Through '+r.through:''].filter(Boolean).join(' · ')));
+    for(const resource of r.resources){
+      const a=node('a',resource.title===r.title?resource.url:resource.title);
+      a.href=resource.url;a.target='_blank';a.rel='noopener noreferrer';article.append(a);
+    }
+    if(r.handle)article.append(node('p',r.handle,'context'));
+    const meta=node('div',null,'meta');meta.append(node('span',[r.kind,r.assigned_to?'Assigned to '+r.assigned_to:'',r.asked_by&&r.asked_of?r.asked_by+' → '+r.asked_of:'',r.tags.map(t=>'#'+t).join(' '),r.through?'Through '+r.through:''].filter(Boolean).join(' · ')));
     const select=node('select');select.setAttribute('aria-label','Status of '+r.title);
     for(const s of ['',...states]){const o=node('option',s||('Source status · '+(r.status||'Unreviewed')));o.value=s;select.append(o);}
     select.value=edits[r.id]?.status||'';select.disabled=!ready;

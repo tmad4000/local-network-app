@@ -31,16 +31,20 @@ def make_demo(root):
 
     transcript = root / "transcripts" / "Messages" / "Remy Vale.txt"
     with transcript.open("a") as f:
-        f.write("Remy: Bring the star chart too.\nSol: #to-do #astronomy\nRemy: The north gate is the observing entrance. #fieldnote\n")
+        f.write("Remy: Bring the star chart too.\nSol: #to-do #astronomy\nRemy: The north gate is the observing entrance. #fieldnote\nRemy: https://example.org/night-sky\n")
     messages = [
         ("r1","Remy Vale","I can bring a telescope to the park on Friday.",None),
         ("r2","Remy Vale","Bring the star chart too.",None),
         ("s1","Sol Reed","#to-do #astronomy","r2"),
         ("r3","Remy Vale","The north gate is the observing entrance. #fieldnote",None),
+        ("r4","Remy Vale","https://example.org/night-sky",None),
     ]
     with (root/"messages.jsonl").open("w") as f:
         for i,(mid,author,text,parent) in enumerate(messages,1):
-            f.write(json.dumps(dict(source="Messages/Remy Vale.txt",id=mid,author=author,text=text,line=i,reply_to=parent))+"\n")
+            event=dict(source="Messages/Remy Vale.txt",id=mid,author=author,text=text,line=i,reply_to=parent)
+            if mid=="r4":
+                event["resource_titles"]={text:"Night sky observing guide"}
+            f.write(json.dumps(event)+"\n")
 
 def build(root, view="ordinary"):
     data = project(root, view)

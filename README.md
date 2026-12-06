@@ -15,7 +15,7 @@ python3 scripts/build.py --demo "$HOME/MyNetwork-Demo"
 python3 scripts/serve.py "$HOME/MyNetwork-Demo"
 ```
 
-Open the local URL printed by the second command. Search for **telescope** or **#to-do**, follow **View source**, and try changing the star-chart entry to **Done**. The server saves decisions on this computer. You can also open the generated `index.html` directly for a fully offline, browser-local version.
+Open the local URL printed by the second command. Search for **telescope** or **#to-do**, follow **View source**, and try changing the star-chart to-do to **Done**. The **Night sky observing guide** card demonstrates a titled resource with its original link. The server saves decisions on this computer. You can also open the generated `index.html` directly for a fully offline, browser-local version.
 
 ## Your data
 
