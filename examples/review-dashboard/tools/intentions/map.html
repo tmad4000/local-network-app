@@ -12,7 +12,8 @@
 .force-node.dim{opacity:.34}.edge.dim{opacity:.16}.member{display:block;text-align:left;margin:.4em 0;width:100%}
 .viewport.force svg{margin:auto}.viewport.force{align-content:safe center}.zoom #hint{color:var(--muted);font-size:13px}
 .controls{display:grid;gap:8px}.filter-row,#types,#fine-types{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.filter-options summary,.fine summary,.downloads summary{font-size:13px;color:var(--muted)}.filter-options[open]>.filter-row{margin-top:8px}.filter-row button{font-size:14px}.filter-row [aria-pressed=true]:not(.graph-mode button){border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}.filter-row [aria-pressed=mixed]{border-style:dashed}.fine[open]{flex-basis:100%}#fine-types{margin:6px 0}.downloads[open]{display:flex;gap:5px;align-items:center}.context{max-height:24rem;overflow:auto;overflow-wrap:anywhere}.context p{white-space:pre-line}.context article+article{border-top:1px solid var(--rule);padding-top:8px}.context article{margin:8px 0}.owner-highlight .by-owner rect,.viewport.owner-highlight .results .by-owner{stroke:var(--accent);stroke-width:3;border-left:4px solid var(--accent)}.force-node .byline{font-size:11px;fill:var(--muted)}#detail>button{margin-top:10px}.zoom label{font-size:14px}
-.layer-switches:not([hidden]){display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.layer-switches label{white-space:nowrap}.context-edge{stroke-dasharray:2 3}.node.pinned rect{stroke:var(--accent);stroke-width:2.5}.by-owner text.byline{font-weight:650}#types .size{font-size:.8em;color:var(--muted);margin-left:5px}
+.layer-switches:not([hidden]){display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.layer-switches label{white-space:nowrap}.context-edge{stroke-dasharray:2 3}.node.pinned rect{stroke:var(--accent);stroke-width:2.5}.owner-highlight .by-owner text.byline{font-weight:650}#types .size{font-size:.8em;color:var(--muted);margin-left:5px}
+@media(min-width:761px){.layout{grid-template-columns:minmax(0,1fr) clamp(260px,26vw,405px)}}.context>p{color:var(--muted);font-size:13px}
 </style></head><body><main><header><h1>Network intentions</h1><nav><a href="Projects.html">Projects &amp; ideas</a><a href="People.html">People</a></nav></header>
 <p>Fictional example. Explore what people want to do, what they are building, and the approaches they have suggested. Each record opens its dated evidence.</p>
 <section class="controls" aria-label="Filter intentions">
@@ -32,7 +33,10 @@ const ns='http://www.w3.org/2000/svg',byId=new Map(records.map(r=>[r.id,r])),par
 let selected=params.get('claim')||'',scale=1,list=false,width=1000,height=700;
 let force = new URLSearchParams(location.search).get('layout') === 'force';
 function setLayout(value) {
-  if(value && !force && ['name','network'].includes($('group').value))$('people-layer').checked=true;
+  if(value && !force && ['name','network'].includes($('group').value)){
+    $('people-layer').checked=true;
+    if($('group').value==='name')$('group').value='topic';
+  }
   force = value;
   list = false;
   scale = 1;
@@ -161,7 +165,9 @@ if(r.owner_role)d.append(element('p',owner+' · '+r.owner_role));
 if(r.context?.length){
   const box=element('details');box.className='context';
   box.append(element('summary','Source context ('+r.context.length+')'));
-  for(const c of r.context){const article=element('article');article.append(element('small',c.form+' · '+c.date),element('p',c.text));box.append(article);}
+  box.open = r.id===selected && r.context.length===1;
+  if(r.source_chats?.length)box.append(element('p','Conversation · '+r.source_chats.join(' · ')));
+  for(const c of r.context){const article=element('article');article.append(element('small',c.form+' · '+({whatsapp:'WhatsApp',imessage:'Messages'}[c.source_id.split(':')[0]]||'Archive')+' · '+c.date),element('p',c.text));box.append(article);}
   d.append(box);
 }
 if(r.idea_base){const b=element('button',excluded.has(id)?'Restore to idea base':'Set aside from idea base');b.onclick=()=>changeExclusion(r);d.append(b);}
@@ -183,6 +189,10 @@ function relational(found,vp){
 }
 function draw(){syncControls();const found=filterRows(),vp=$('viewport');vp.replaceChildren();
 vp.classList.toggle('owner-highlight',$('highlight').checked);
+const groupMenu=$('group');
+groupMenu.querySelector('[value=network]').textContent=force?'Shared tags':'People and shared tags';
+groupMenu.querySelector('[value=name]').hidden=force;
+if(force && groupMenu.value==='name'){groupMenu.value='topic';$('people-layer').checked=true;}
 vp.classList.toggle('force',force && !list);
 $('layers').hidden=!force || list;
 $('layer-note').textContent='';
@@ -205,9 +215,7 @@ for(const [x,y,r] of occ){const g=svgEl('g',{class:'node'+(selected===r.id?' sel
 for(const id of ['people-layer','chat-layer'])$(id).oninput=()=>{
   $('viewport').querySelector('svg')?.dispatchEvent(new Event('layers-changed'));
 };
-$('group').addEventListener('input',()=>{
-  if(force && ['network','name'].includes($('group').value))$('people-layer').checked=true;
-});
+
 for(const id of ['group','person','author','q','basis','names','highlight'])$(id).addEventListener('input',draw);
 $('plus').onclick=()=>{scale=Math.min(2.5,scale*1.2);resize()};$('minus').onclick=()=>{scale=Math.max(.25,scale/1.2);resize()};$('fit').onclick=()=>{const v=$('viewport');scale=Math.min(1.5,v.clientWidth/width,v.clientHeight/height);resize()};$('toggle').onclick=()=>{list=!list;$('toggle').textContent=list?'Map view':'List view';draw()};
 let drag,backgroundStart;const vp=$('viewport');vp.onpointerdown=e=>{backgroundStart=e.button===0&&!e.target.closest('.node,button')?[e.clientX,e.clientY]:null;if(e.pointerType==='mouse'&&e.button===0&&!e.target.closest('.node,button')){drag=[e.clientX,e.clientY,vp.scrollLeft,vp.scrollTop];vp.setPointerCapture(e.pointerId)}};vp.onpointermove=e=>{if(drag){vp.scrollLeft=drag[2]+drag[0]-e.clientX;vp.scrollTop=drag[3]+drag[1]-e.clientY}};vp.onpointerup=e=>{if(backgroundStart && Math.hypot(e.clientX-backgroundStart[0],e.clientY-backgroundStart[1])<4)jump('');backgroundStart=null;};

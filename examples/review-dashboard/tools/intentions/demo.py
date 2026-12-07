@@ -35,6 +35,7 @@ def install(root,data):
         fact=items[row['finding']]
         row.update(speaker_id=row['person'],speaker_name=row['name'],scope='',owner_role='',owner_role_source='',
                    group_chats=[{'id':cid,'name':conversations[cid]['title']} for cid in fact['conversation_ids'] if conversations[cid].get('is_group') is True])
+        row['source_chats']=[conversations[cid]['title'] for cid in fact['conversation_ids']]
         row.update(idea_base=row['kind']=='Project idea',detail=fact['body'],context=[
             dict(source_id=sid,date=sources[sid]['date'][:10],text=e['text'],form='Fictional message excerpt')
             for sid in row['source_ids'] for e in sources[sid].get('reviewed_excerpts',[])])
