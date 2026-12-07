@@ -11,10 +11,17 @@
 .force-node:focus-visible rect{stroke-width:3;stroke:var(--accent)}
 .force-node.dim{opacity:.34}.edge.dim{opacity:.16}.member{display:block;text-align:left;margin:.4em 0;width:100%}
 .viewport.force svg{margin:auto}.viewport.force{align-content:safe center}.zoom #hint{color:var(--muted);font-size:13px}
+.controls{display:grid;gap:8px}.filter-row,#types,#fine-types{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.filter-options summary,.fine summary,.downloads summary{font-size:13px;color:var(--muted)}.filter-options[open]>.filter-row{margin-top:8px}.filter-row button{font-size:14px}.filter-row [aria-pressed=true]:not(.graph-mode button){border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}.filter-row [aria-pressed=mixed]{border-style:dashed}.fine[open]{flex-basis:100%}#fine-types{margin:6px 0}.downloads[open]{display:flex;gap:5px;align-items:center}.context{max-height:24rem;overflow:auto;overflow-wrap:anywhere}.context p{white-space:pre-line}.context article+article{border-top:1px solid var(--rule);padding-top:8px}.context article{margin:8px 0}.owner-highlight .by-owner rect,.viewport.owner-highlight .results .by-owner{stroke:var(--accent);stroke-width:3;border-left:4px solid var(--accent)}.force-node .byline{font-size:11px;fill:var(--muted)}#detail>button{margin-top:10px}.zoom label{font-size:14px}
 </style></head><body><main><header><h1>Network intentions</h1><nav><a href="Projects.html">Projects &amp; ideas</a><a href="People.html">People</a></nav></header>
 <p>Fictional example. Explore what people want to do, what they are building, and the approaches they have suggested. Each record opens its dated evidence.</p>
-<div class="controls"><label>Group by <select id="group"><option value="topic">Topic</option><option value="network">People and shared tags</option><option value="tags">Tag</option><option value="name">Person or discussion</option><option value="kind">Kind</option></select></label><label><input type="checkbox" id="candidates"> Include unreviewed candidates</label><label>Person <select id="person"><option value="">Everyone</option></select></label><label>Kind <select id="kind"><option value="">All kinds</option></select></label><label>Search <input type="search" id="q" placeholder="e.g. EEG or hackathon"></label><label><input id="offers" type="checkbox"> Include offers and invitations</label><label><input id="inferred" type="checkbox" checked> Include inferred goals</label></div>
-<div class="zoom"><div class="graph-mode" role="group" aria-label="Map layout"><button id="grouped" aria-pressed="true">Grouped</button><button id="force" aria-pressed="false">Force-directed</button></div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit map</button><button id="toggle">List view</button><small id="count" aria-live="polite"></small><span id="hint" hidden>Drag a node to rearrange · Select a cluster to explore</span></div><div class="layout"><div id="viewport" class="viewport" tabindex="0" aria-label="Scrollable network map"></div><aside id="detail" aria-live="polite"></aside></div>
+<section class="controls" aria-label="Filter intentions">
+<div class="filter-row"><div class="graph-mode" role="group" aria-label="Collection"><button data-scope="base">Idea base</button><button data-scope="all">All records</button><button data-scope="aside" id="aside-tab" hidden>Set aside</button></div>
+<label>Author <select id="author"><option value="">Everyone</option></select></label><label class="sr">Search <input type="search" id="q" placeholder="Search ideas or people"></label>
+<button id="role" aria-pressed="false"></button></div>
+<div class="filter-row"><span class="meta">Types</span><div id="types" role="group" aria-label="Filter by one or more types"></div><details class="fine"><summary>More types</summary><div id="fine-types"></div></details><button id="reset-types" hidden>Clear types</button></div>
+<details class="filter-options"><summary>More filters &amp; display</summary><div class="filter-row"><label>Credited to <select id="person"><option value="">Everyone</option></select></label><label>Attribution <select id="basis"><option value="">All evidence</option></select></label><label><input type="checkbox" id="names" checked> Show names on records</label><label><input type="checkbox" id="highlight"> <span id="highlight-label"></span></label></div></details></section>
+
+<div class="zoom"><label>Group by <select id="group"><option value="topic">Topic</option><option value="network">People and shared tags</option><option value="tags">Tag</option><option value="name">Person or discussion</option><option value="kind">Record type</option></select></label><div class="graph-mode" role="group" aria-label="Map layout"><button id="grouped" aria-pressed="true">Grouped</button><button id="force" aria-pressed="false">Force-directed</button></div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit map</button><button id="toggle">List view</button><small id="count" aria-live="polite"></small><details class="downloads"><summary>Download view</summary><button data-format="csv">CSV</button> <button data-format="json">JSON</button></details><span id="hint" hidden>Drag a node to rearrange · Select a cluster to explore</span></div><div class="layout"><div id="viewport" class="viewport" tabindex="0" aria-label="Scrollable network map"></div><aside id="detail" aria-live="polite"></aside></div>
 <details class="notes"><summary>How to read the map and its coverage</summary><p id="coverage"></p><p>A topic groups related statements. Grouping by tag connects a record to each applicable tag. Dashed edges connect claims with a reviewed relationship such as a proposed answer to a problem. The detail panel gives the direction.</p><p>“Direct” records what the speaker proposed, wanted, offered, or reported doing. “Inferred” is an interpretation of a purpose. “Reported by another person” keeps the attribution visible. A group discussion can have a useful idea with no identified owner. All statuses describe the cited exchange. Current progress may have changed.</p><p>Routine scheduling and logistics were left out during review. Offers and invitations have their own switch because they can reveal collaborators without implying project ownership.</p></details>
 
 <p><small>Download all records · <a href="assets/intentions/intentions.csv" download>CSV</a> · <a href="assets/intentions/intentions.json" download>JSON</a></small></p></main>
@@ -39,14 +46,117 @@ function element(tag,text){const el=document.createElement(tag);if(text)el.textC
 function svgEl(tag,attrs,text){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text)el.textContent=text;return el}
 function link(text,href){const a=element('a',text);a.href=href;return a}
 function options(id,pairs){for(const [value,label] of pairs.sort((a,b)=>a[1].localeCompare(b[1]))){const op=element('option',label);op.value=value;$(id).append(op)}}
-options('person',[...new Map(records.filter(r=>r.person).map(r=>[r.person,r.name])).entries()]);options('kind',[...new Set(records.map(r=>r.kind))].map(k=>[k,k]));
-$('person').value=params.get('person')||'';if(byId.get(selected)?.kind==='Candidate')$('candidates').checked=true;if(byId.has(selected)&&['Offer','Invitation'].includes(byId.get(selected).kind))$('offers').checked=true;
+const owner = data.owner_name || 'Owner';
+const types = new Set();
+let scope = 'base';
+const storageKey = 'idea-base-exclusions:'+location.pathname;
+let excluded = new Set();
+try { excluded = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]')); } catch {}
+$('role').textContent = owner+' involved';
+$('highlight-label').textContent = 'Highlight statements by '+owner;
+const speakers = new Map(records.filter(r=>r.speaker_id).map(r=>[r.speaker_id,r.speaker_name]));
+if (speakers.has('self')) {
+  const selfOption = element('option','From '+owner);
+  selfOption.value = 'self';
+  $('author').append(selfOption);
+  speakers.delete('self');
+}
+options('author',[...speakers]);
+options('person',[...new Map(records.filter(r=>r.person).map(r=>[r.person,r.name]))]);
+options('basis',[...new Set(records.map(r=>r.basis))].map(b=>[b,b]));
+const kindNames = [...new Set(records.map(r=>r.kind))].sort();
+const primary = [['Projects',['Project']],['Ideas',['Project idea']],['Open questions',['Research question','Open problem']],['Approaches',['Approach']]];
+function typeButton(parent,label,kinds) {
+  const b = element('button',label);
+  b.dataset.kinds = JSON.stringify(kinds);
+  b.onclick = () => {
+    const remove = kinds.every(k=>types.has(k));
+    for (const k of kinds) { if (remove) types.delete(k); else types.add(k); }
+    draw();
+  };
+  parent.append(b);
+}
+for (const [label,values] of primary) {
+  const present = values.filter(k=>kindNames.includes(k));
+  if (present.length) typeButton($('types'),label,present);
+}
+for (const k of kindNames) typeButton($('fine-types'),k,[k]);
+$('reset-types').onclick = () => { types.clear(); draw(); };
+for (const b of document.querySelectorAll('[data-scope]')) b.onclick = () => {
+  scope = b.dataset.scope;
+  types.clear();
+  if (scope==='aside') {
+    for (const id of ['person','author','q','basis']) $(id).value='';
+    $('role').setAttribute('aria-pressed','false');
+  }
+  draw();
+};
+$('role').onclick = () => { $('role').setAttribute('aria-pressed',String($('role').getAttribute('aria-pressed')!=='true')); draw(); };
+function syncControls() {
+  for (const b of document.querySelectorAll('[data-kinds]')) {
+    const ks = JSON.parse(b.dataset.kinds);
+    b.setAttribute('aria-pressed',ks.every(k=>types.has(k))?'true':ks.some(k=>types.has(k))?'mixed':'false');
+  }
+  for (const b of document.querySelectorAll('[data-scope]')) b.setAttribute('aria-pressed',String(b.dataset.scope===scope));
+  $('reset-types').hidden=!types.size;
+  $('aside-tab').hidden=!excluded.size && scope!=='aside';
+  $('aside-tab').textContent='Set aside ('+excluded.size+')';
+}
+$('person').value=params.get('person')||'';
+if (byId.has(selected) && (!byId.get(selected).idea_base || excluded.has(selected))) scope='all';
+function credit(r) {
+  if (!r.speaker_id) return r.name;
+  if (r.speaker_id !== r.person) return r.name+' · reported by '+r.speaker_name;
+  return r.name;
+}
+function changeExclusion(r) {
+  if (excluded.has(r.id)) excluded.delete(r.id); else excluded.add(r.id);
+  let saved=true;
+  try { localStorage.setItem(storageKey,JSON.stringify([...excluded])); } catch { saved=false; }
+  jump(''); draw();
+  if (!saved) $('count').append(' · Exclusions apply only in this tab');
+}
+function filterRows() {
+  const query=$('q').value.trim().toLowerCase();
+  return records.filter(r=>{
+    if (scope==='base' && (!r.idea_base || excluded.has(r.id))) return false;
+    if (scope==='aside' && !excluded.has(r.id)) return false;
+    if (types.size && !types.has(r.kind)) return false;
+    if ($('person').value && r.person!==$('person').value) return false;
+    if ($('author').value && r.speaker_id!==$('author').value) return false;
+    if ($('basis').value && r.basis!==$('basis').value) return false;
+    if ($('role').getAttribute('aria-pressed')==='true' && !r.owner_role) return false;
+    return !query || [r.label,r.name,r.speaker_name,r.topic,...r.tags,...(r.methods||[]),r.format,r.kind,r.state].join(' ').toLowerCase().includes(query);
+  });
+}
+function downloadView(format) {
+  const rows=filterRows();
+  let content;
+  if (format==='json') content=JSON.stringify({collection:scope,types:[...types],rows},null,2);
+  else {
+    const columns=[...new Set(rows.flatMap(Object.keys))];
+    if (!columns.length) columns.push('id','label','kind');
+    const cell=v=>'"'+String(typeof v==='object' ? JSON.stringify(v) : v ?? '').replaceAll('"','""')+'"';
+    content=[columns,...rows.map(r=>columns.map(c=>r[c]))].map(line=>line.map(cell).join(',')).join('\r\n');
+  }
+  const url=URL.createObjectURL(new Blob([content],{type:format==='json'?'application/json':'text/csv;charset=utf-8'}));
+  const a=link('',url); a.download='network-'+(scope==='base'?'idea-base':scope)+'-'+rows.length+'.'+format;
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+for (const b of document.querySelectorAll('[data-format]')) b.onclick=()=>downloadView(b.dataset.format);
 $('coverage').textContent=data.reviewed_count+' reviewed claims and '+(records.length-data.reviewed_count)+' unreviewed candidates from screening '+data.findings_scanned.toLocaleString()+' findings. The reviewed examples were selected for comparison. Candidate retrieval looks for durable project language across the full published set. It can miss implicit goals and return false positives. Unreviewed candidates have no assigned owner. People without a selected record have unknown coverage. A historical claim can remain on the map after its project has ended.';
-function inspect(id){const r=byId.get(id),d=$('detail');d.replaceChildren();if(!r){d.append(element('h2','Explore a cluster'),element('p','Select a labeled record to see who expressed it, its evidence, and connected ideas. Drag the background to pan.'));return}
-d.append(element('small',r.kind+' · '+r.basis),element('h2',r.label),element('p',r.name+' · '+r.date),element('p',r.state),element('p',r.summary),element('small',[r.tags.join(' · '),r.format?'Format · '+r.format:'',r.methods?.length?'Method · '+r.methods.join(', '):''].filter(Boolean).join(' / ')),element('br'),link('Read finding',r.evidence));if(r.person)d.append(link('Open profile',r.profile_url||('person-profiles/'+encodeURIComponent(r.person)+'.html')));
+function inspect(id){const r=byId.get(id),d=$('detail');d.replaceChildren();if(!r){d.append(element('h2','Explore a cluster'),element('p','Select a record to read its source context. Click empty space or press Escape to clear the selection.'));return}
+d.append(element('small',r.kind+' · '+r.basis),element('h2',r.label),element('p',credit(r)+' · '+r.date),element('p',r.state),element('p',r.detail||r.summary),element('small',[r.tags.join(' · '),r.format?'Format · '+r.format:'',r.methods?.length?'Method · '+r.methods.join(', '):''].filter(Boolean).join(' / ')),element('br'),link('Read finding',r.evidence));if(r.person)d.append(link('Open profile',r.profile_url||('person-profiles/'+encodeURIComponent(r.person)+'.html')));
+if(r.owner_role)d.append(element('p',owner+' · '+r.owner_role));
+if(r.context?.length){
+  const box=element('details');box.className='context';
+  box.append(element('summary','Source context ('+r.context.length+')'));
+  for(const c of r.context){const article=element('article');article.append(element('small',c.form+' · '+c.date),element('p',c.text));box.append(article);}
+  d.append(box);
+}
+if(r.idea_base){const b=element('button',excluded.has(id)?'Restore to idea base':'Set aside from idea base');b.onclick=()=>changeExclusion(r);d.append(b);}
 for(const [rel,target] of r.links){const other=byId.get(target);if(other){const b=element('button',rel+' → '+other.label);b.onclick=()=>jump(target);d.append(element('p'),b)}}for(const other of records)for(const [rel,to] of other.links){if(to===id){const b=element('button',other.label+' → '+rel);b.onclick=()=>jump(other.id);d.append(element('p'),b)}}}
-function jump(id){selected=id;history.replaceState(null,'','#'+new URLSearchParams({claim:id,...($('person').value?{person:$('person').value}:{})}));inspect(id);$('viewport').querySelector('svg')?.dispatchEvent(new CustomEvent('claim-selected',{detail:id}));document.querySelectorAll('.node').forEach(n=>n.classList.toggle('selected',n.dataset.id===id))}
-function visible(){const query=$('q').value.trim().toLowerCase();return records.filter(r=>($('candidates').checked||r.kind!=='Candidate')&&(!$('person').value||r.person===$('person').value)&&(!$('kind').value||r.kind===$('kind').value)&&($('offers').checked||!['Offer','Invitation'].includes(r.kind))&&($('inferred').checked||r.basis!=='inferred')&&(!query||[r.label,r.name,r.topic,...r.tags,...(r.methods||[]),r.format,r.kind,r.state].join(' ').toLowerCase().includes(query)))}
+function jump(id){selected=id;const url=new URL(location.href);const hash=new URLSearchParams(url.hash.slice(1));if(id)hash.set('claim',id);else hash.delete('claim');if($('person').value)hash.set('person',$('person').value);else hash.delete('person');url.hash=hash;history.replaceState(history.state,'',url);inspect(id);$('viewport').querySelector('svg')?.dispatchEvent(new CustomEvent('claim-selected',{detail:id}));document.querySelectorAll('.node').forEach(n=>n.classList.toggle('selected',n.dataset.id===id))}
 function resize(){const svg=$('viewport').querySelector('svg');if(svg){svg.style.width=width*scale+'px';svg.style.height=height*scale+'px'}}
 function relational(found,vp){
   const names=[...new Set(found.map(r=>r.name))].sort(),tags=[...new Set(found.flatMap(r=>r.tags))].sort();
@@ -59,16 +169,17 @@ function relational(found,vp){
   for(const [i,r] of sorted.entries()){const y=at(i,sorted.length);bend(190,left.get(r.name),310,y);for(const tag of r.tags)bend(748,y,910,right.get(tag))}
   for(const [x,t] of [[12,'Person or discussion'],[312,'Dated claim'],[912,'Tag']])svg.append(svgEl('text',{x,y:16,'font-size':14,'font-weight':650},t));
   for(const [values,x] of [[left,12],[right,910]])for(const [value,y] of values){svg.append(svgEl('rect',{x,y:y-11,width:180,height:23,rx:4,fill:'var(--card)'}),svgEl('text',{x:x+3,y:y+5,'font-size':13},value))}
-  sorted.forEach((r,i)=>{const y=at(i,sorted.length),g=svgEl('g',{class:'node',tabindex:0,role:'button','aria-label':r.label,'data-id':r.id});g.append(svgEl('rect',{x:310,y:y-14,width:438,height:29,rx:6}),svgEl('text',{x:320,y:y+4,'font-size':13},r.label.length>59?r.label.slice(0,58)+'…':r.label),svgEl('title',{},r.label));g.onclick=()=>jump(r.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(r.id)}};svg.append(g)});resize()
+  sorted.forEach((r,i)=>{const y=at(i,sorted.length),g=svgEl('g',{class:'node',tabindex:0,role:'button','aria-label':r.label,'data-id':r.id});g.append(svgEl('rect',{x:310,y:y-14,width:438,height:29,rx:6}),svgEl('text',{x:320,y:y+4,'font-size':13},r.label.length>59?r.label.slice(0,58)+'…':r.label),svgEl('title',{},r.label));g.classList.toggle('by-owner',r.speaker_id==='self');g.onclick=()=>jump(r.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(r.id)}};svg.append(g)});resize()
 }
-function draw(){const found=visible(),vp=$('viewport');vp.replaceChildren();
+function draw(){syncControls();const found=filterRows(),vp=$('viewport');vp.replaceChildren();
+vp.classList.toggle('owner-highlight',$('highlight').checked);
 vp.classList.toggle('force',force && !list);
 $('grouped').setAttribute('aria-pressed', String(!force && !list));
 $('force').setAttribute('aria-pressed', String(force && !list));
 $('hint').hidden = !force || list || !found.length;
 $('toggle').textContent=list?'Map view':'List view';
 $('count').textContent=found.length+' of '+records.length+' records';if(!found.some(r=>r.id===selected))selected='';inspect(selected);if(!found.length){vp.append(element('p','No records match these filters.'));return}
-if(list){const box=element('div');box.className='results';for(const r of found){const b=element('button',r.label);b.append(element('small',r.name+' · '+r.kind+' · '+r.date));b.onclick=()=>jump(r.id);box.append(b)}vp.append(box);return}
+if(list){const box=element('div');box.className='results';for(const r of found){const b=element('button',r.label);b.dataset.id=r.id;b.classList.toggle('by-owner',r.speaker_id==='self');b.append(element('small',($('names').checked?credit(r)+' · ':'')+r.kind+' · '+r.date));b.onclick=()=>jump(r.id);box.append(b)}vp.append(box);return}
 if(force){forceMap(found,vp,$('group').value);return}
 if($('group').value==='network'){relational(found,vp);return}
 const groups=new Map(),field=$('group').value;for(const r of found){for(const key of (field==='tags'?r.tags:[r[field]])){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)}}
@@ -78,14 +189,21 @@ height=Math.max(...heights);const svg=svgEl('svg',{viewBox:'0 0 '+width+' '+heig
 for(const [x,y,r,hx,hy] of occ)line(hx,hy,x+92,y,'');for(const r of found){for(const [,id] of r.links)if(loc.has(id))line(...loc.get(r.id),...loc.get(id),'semantic')}
 if(field==='tags'){for(const [x,y,r] of occ){const [a,b]=loc.get(r.id);if(a!==x+92||b!==y+24)line(a,b,x+92,y+24,'semantic')}}
 for(const [x,y,k,n] of hubs)svg.append(svgEl('text',{x,y,'text-anchor':'middle','font-weight':'650','font-size':15},k+' · '+n));
-for(const [x,y,r] of occ){const g=svgEl('g',{class:'node'+(selected===r.id?' selected':''),tabindex:0,role:'button','aria-label':r.label,'data-id':r.id});g.append(svgEl('title',{},r.label+' · '+r.name),svgEl('rect',{x,y,width:185,height:56,rx:6}));const parts=r.label.split(' ');let one='';while(parts.length&&(one+' '+parts[0]).trim().length<=27)one+=(one?' ':'')+parts.shift();const two=parts.join(' ');g.append(svgEl('text',{x:x+8,y:y+18,'font-size':12},one),svgEl('text',{x:x+8,y:y+33,'font-size':12},two.length>27?two.slice(0,26)+'…':two),svgEl('text',{x:x+8,y:y+49,'font-size':10},r.name+' · '+r.kind));g.onclick=()=>jump(r.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(r.id)}};svg.append(g)}resize()}
-for(const id of ['group','person','kind','q','offers','inferred','candidates'])$(id).addEventListener('input',draw);
+for(const [x,y,r] of occ){const g=svgEl('g',{class:'node'+(selected===r.id?' selected':''),tabindex:0,role:'button','aria-label':r.label,'data-id':r.id});g.append(svgEl('title',{},r.label+' · '+r.name),svgEl('rect',{x,y,width:185,height:56,rx:6}));const parts=r.label.split(' ');let one='';while(parts.length&&(one+' '+parts[0]).trim().length<=27)one+=(one?' ':'')+parts.shift();const two=parts.join(' ');g.append(svgEl('text',{x:x+8,y:y+18,'font-size':12},one),svgEl('text',{x:x+8,y:y+33,'font-size':12},two.length>27?two.slice(0,26)+'…':two),svgEl('text',{x:x+8,y:y+49,'font-size':10},($('names').checked?r.name+' · ':'')+r.kind));g.classList.toggle('by-owner',r.speaker_id==='self');g.classList.toggle('by-owner',r.speaker_id==='self');g.onclick=()=>jump(r.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(r.id)}};svg.append(g)}resize()}
+for(const id of ['group','person','author','q','basis','names','highlight'])$(id).addEventListener('input',draw);
 $('plus').onclick=()=>{scale=Math.min(2.5,scale*1.2);resize()};$('minus').onclick=()=>{scale=Math.max(.25,scale/1.2);resize()};$('fit').onclick=()=>{const v=$('viewport');scale=Math.min(1.5,v.clientWidth/width,v.clientHeight/height);resize()};$('toggle').onclick=()=>{list=!list;$('toggle').textContent=list?'Map view':'List view';draw()};
-let drag;const vp=$('viewport');vp.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button===0&&!e.target.closest('.node,button')){drag=[e.clientX,e.clientY,vp.scrollLeft,vp.scrollTop];vp.setPointerCapture(e.pointerId)}};vp.onpointermove=e=>{if(drag){vp.scrollLeft=drag[2]+drag[0]-e.clientX;vp.scrollTop=drag[3]+drag[1]-e.clientY}};vp.onlostpointercapture=()=>{drag=null};
-const controlIds = ['group','person','kind','q','offers','inferred','candidates'];
+let drag,backgroundStart;const vp=$('viewport');vp.onpointerdown=e=>{backgroundStart=e.button===0&&!e.target.closest('.node,button')?[e.clientX,e.clientY]:null;if(e.pointerType==='mouse'&&e.button===0&&!e.target.closest('.node,button')){drag=[e.clientX,e.clientY,vp.scrollLeft,vp.scrollTop];vp.setPointerCapture(e.pointerId)}};vp.onpointermove=e=>{if(drag){vp.scrollLeft=drag[2]+drag[0]-e.clientX;vp.scrollTop=drag[3]+drag[1]-e.clientY}};vp.onpointerup=e=>{if(backgroundStart && Math.hypot(e.clientX-backgroundStart[0],e.clientY-backgroundStart[1])<4)jump('');backgroundStart=null;};
+vp.onpointercancel=()=>{backgroundStart=null;drag=null};
+vp.onlostpointercapture=()=>{drag=null};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){jump('');vp.focus({preventScroll:true});}});
+const controlIds = ['group','person','author','q','basis','names','highlight'];
 const savedView = history.state?.intentionsView;
 if (savedView) {
+  scope=savedView.scope||scope;
+  for(const t of savedView.types||[])types.add(t);
+  if(savedView.role)$('role').setAttribute('aria-pressed','true');
   for (const id of controlIds) {
+    if (!(id in savedView.controls)) continue;
     const control = $(id);
     if (control.type === 'checkbox') control.checked = savedView.controls[id];
     else control.value = savedView.controls[id];
@@ -106,7 +224,7 @@ window.addEventListener('app:before-refresh', e => {
     const control = $(id);
     return [id, control.type === 'checkbox' ? control.checked : control.value];
   }));
-  history.replaceState({...history.state,intentionsView:{controls,list,scale,left:vp.scrollLeft,top:vp.scrollTop}},'');
+  history.replaceState({...history.state,intentionsView:{controls,scope,types:[...types],role:$('role').getAttribute('aria-pressed')==='true',list,scale,left:vp.scrollLeft,top:vp.scrollTop}},'');
   for (const id of controlIds) e.detail.preserve($(id));
 });
 </script><!-- app-update:start --><script>(function installAppUpdates(release) {
@@ -348,4 +466,4 @@ window.addEventListener('app:before-refresh', e => {
     check();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
-})({"id": "540aa3295ee9c31cabeda5b673fababc633e7ef2e803b4f068920e1ae3e4816d", "builtAt": "2026-12-07T08:35:57.157Z", "app": "Network intentions", "channel": "development", "marker": "assets/intentions/version/release.css"});</script><!-- app-update:end --></body></html>
+})({"id": "c907f02e832e4c3db8c3e4b62430cceedc2b2d6742ea678f88cb064078ea9fd3", "builtAt": "2026-12-07T08:36:49.339Z", "app": "Network intentions", "channel": "development", "marker": "assets/intentions/version/release.css"});</script><!-- app-update:end --></body></html>

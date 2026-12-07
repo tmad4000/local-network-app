@@ -41,6 +41,12 @@ function forceMap(found, viewport, field) {
   for (const r of found) {
     const claim = makeNode(r.label, false, '');
     claim.record = r;
+    if ($('names').checked) {
+      claim.byline = credit(r);
+      canvas.font='11px system-ui';
+      claim.w=Math.max(claim.w,Math.ceil(canvas.measureText(claim.byline).width)+20);
+      claim.h+=16;
+    }
     claims.set(r.id, claim);
     if (field === 'tags' || field === 'network') {
       for (const tag of new Set(r.tags)) {
@@ -166,11 +172,12 @@ function forceMap(found, viewport, field) {
   for (const n of nodes) {
     const g = svgEl('g',{class:'node force-node'+(n.hub?' hub':''),role:'button',tabindex:0,'aria-label':n.label});
     n.el = g;
-    if (!n.hub) { g.dataset.id = n.record.id; g.classList.toggle('selected', n === active); }
+    if (!n.hub) { g.classList.toggle('by-owner',n.record.speaker_id==='self'); g.dataset.id = n.record.id; g.classList.toggle('selected', n === active); }
     g.append(svgEl('title',{},n.label+(n.hub?' · '+n.members.length+' records':' · '+n.record.name)),
       svgEl('rect',{x:-n.w/2,y:-n.h/2,width:n.w,height:n.h,rx:n.hub?13:7}));
     if (n.hub) g.style.setProperty('--hub',n.color);
-    n.lines.forEach((line,i)=>g.append(svgEl('text',{'text-anchor':'middle',y:(i-(n.lines.length-1)/2)*17+5},line)));
+    n.lines.forEach((line,i)=>g.append(svgEl('text',{'text-anchor':'middle',y:(i-(n.lines.length-1)/2)*17+5-(n.byline?8:0)},line)));
+    if(n.byline)g.append(svgEl('text',{class:'byline','text-anchor':'middle',y:n.h/2-7},n.byline));
     g.onpointerenter = () => { if (!dragNode) highlight(n); };
     g.onpointerleave = () => { if (!dragNode) highlight(active); };
     g.onfocus = () => highlight(n);
