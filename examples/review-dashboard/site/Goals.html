@@ -13,7 +13,7 @@ a{color:var(--ui-accent);text-underline-offset:3px}.browse-nav{display:flex;gap:
 @media(max-width:800px){.goals-grid{grid-template-columns:1fr}.goal-card{scroll-margin-top:12px}}
 </style></head><body>
 <header><a href="index.html">Project index</a><h1>Goals</h1><p>Review example goals and your next steps.</p><nav class="browse-nav" aria-label="Browse network"><a href="Review.html">Findings</a><a href="People.html">People</a><a href="Lists.html">Lists and networks</a><a href="Goals.html" aria-current="page">Goals</a><a href="Projects.html">Projects &amp; ideas</a><a href="Integration.html">Integration</a></nav></header>
-<main id="main"><p><a href="Catch-ups.html">Catch-ups</a></p><p><a href="design/Catch-up%20studio.html">Catch-up prompts</a> <small>Prototype</small></p><p id="goal-summary" aria-live="polite"></p><div class="goal-tools"><button id="download-goals">Download goals</button>
+<main id="main"><section class="goal-review"><h2>Review next</h2><p>Open a lead to see the original exchange, check what happened afterward, and record your decision.</p><div><section><h3>People to reconnect with</h3><ul><li><a href="Review.html#view=relationships&amp;search=Alex+Example">Alex Example</a></li><li><a href="Review.html#view=relationships&amp;search=Jordan+Demo">Jordan Demo</a></li><li><a href="Review.html#view=relationships&amp;search=Casey+Sample">Casey Sample</a></li></ul></section><section><h3>Introductions to check</h3><p>No reviewed leads in this list yet.</p></section></div></section><p><a href="Catch-ups.html">Catch-ups</a></p><p><a href="design/Catch-up%20studio.html">Catch-up prompts</a> <small>Prototype</small></p><p id="goal-summary" aria-live="polite"></p><div class="goal-tools"><button id="download-goals">Download goals</button>
 <button id="load-goals">Load saved goals</button><input type="file" id="goal-file" accept="application/json,.json" hidden>
 <p id="goal-storage" class="muted" aria-live="polite"></p></div><div id="goals" class="goals-grid shortlist-page"></div><style>.shortlist-page {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 .shortlist-page .goal-card{min-width:0;margin:0}
@@ -34,6 +34,16 @@ a{color:var(--ui-accent);text-underline-offset:3px}.browse-nav{display:flex;gap:
 #shortlist-notice:empty{display:none}
 .goal-backup{margin:18px 0}
 @media(max-width:720px){.shortlist-page{grid-template-columns:minmax(0,1fr)}}
+
+.goal-group{min-width:0;display:grid;gap:7px;align-content:start}
+.goal-group>h2{font-size:14px;font-weight:550;color:var(--ui-secondary,#526071);margin:6px 0 1px}
+.goal-heading h3{font-size:17px;line-height:1.3;font-weight:550;margin:0}
+
+.goal-review{margin:12px 0 18px;padding:14px 16px;border:1px solid var(--ui-border,#d8dce0);border-radius:8px;background:var(--ui-surface,#fff)}
+.goal-review h2{font-size:18px;margin:0}.goal-review h3{font-size:15px;margin:0}
+.goal-review p{font-size:14px;margin:4px 0 10px;color:var(--ui-secondary,#526071)}
+.goal-review>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.goal-review ul{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;padding:0;margin:4px 0 0}
 </style><script>(() => {
   let data, started = false;
   const element = (tag, text) => { const node = document.createElement(tag); if(text)node.textContent=text;return node; };
@@ -224,21 +234,21 @@ function goalEvidence(goal) {
 function render() {
   const target=$('goals');target.replaceChildren();
   const primary=['life-mate','introductions'];
-  const featured=primary.map(id=>data.goals.find(goal=>goal.id===id)).filter(Boolean);
-  const secondary=data.goals.filter(goal=>!primary.includes(goal.id));
   const groups=[
-    ['', featured],
-    ['Review past conversations', secondary.filter(goal=>goal.tracking && goal.tracking!=='Ongoing')],
-    ['Ongoing goals', secondary.filter(goal=>goal.tracking==='Ongoing')],
-    ['', secondary.filter(goal=>!goal.tracking)]
+    ['People lists',['life-mate','invite','workshops']],
+    ['Introductions and follow-ups',['introductions','scientists','resources']],
+    ['Staying in touch',['reconnect']],
+    ['Open questions',['answers','questions']]
   ];
-  for(const [title, goals] of groups) {
-    if(title && goals.length) {
-      const heading=el('h2',title);
-      heading.setAttribute('style','grid-column:1 / -1');
-      target.append(heading);
-    }
-    for(const goal of goals) renderGoal(target,goal,primary.includes(goal.id));
+  const known=new Set(groups.flatMap(([,ids])=>ids));
+  groups.push(['Other goals',data.goals.map(g=>g.id).filter(id=>!known.has(id))]);
+  for(const [label,ids] of groups){
+    const goals=ids.map(id=>data.goals.find(g=>g.id===id)).filter(Boolean);
+    if(!goals.length)continue;
+    const section=el('section',undefined,'goal-group');
+    const heading=el('h2',label);heading.id='group-'+goals[0].id;
+    section.setAttribute('aria-labelledby',heading.id);section.append(heading);target.append(section);
+    for(const goal of goals)renderGoal(section,goal,primary.includes(goal.id));
   }
   updateSummary();
   globalThis.renderOwnerGoalShortlists?.();
@@ -247,7 +257,7 @@ function renderGoal(target,goal,first) {
     const card=el(first?'section':'details',undefined,first?'goal-card':'goal-card goal-secondary');card.id=goal.id;
     const heading=el(first?'div':'summary',undefined,'goal-heading'),badge=el('span',undefined,'goal-status');badge.id='goal-status-'+goal.id;
     const title={'life-mate':'Life-mate candidates','introductions':'Recovered introduction drafts'}[goal.id]||goal.title;
-    heading.append(el(first?'h2':'span',title),badge);card.append(heading);
+    heading.append(el(first?'h3':'span',title),badge);card.append(heading);
     if(first){
       const shortlist=el('div',undefined,'goal-shortlist');shortlist.id='shortlist-'+goal.id;
       shortlist.append(el('p','Open your local Goals page to view this private list.','muted'));card.append(shortlist);
@@ -531,4 +541,4 @@ globalThis.addEventListener?.('app:before-refresh', event => {
     check();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
-})({"id": "9345f772716b23f61285ff69400b1d0c53c7eefdffb46b59e8eafb8cd334eeb2", "builtAt": "2026-12-07T03:24:02.237Z", "app": "My Network", "channel": "development", "marker": "assets/my-network-version/release.css"});</script><!-- app-update:end --></body></html>
+})({"id": "6c4c37399d8d145b58429a2ba43607fdf2a204c5a1e4386b538b0529ec374d92", "builtAt": "2026-12-07T03:54:09.549Z", "app": "My Network", "channel": "development", "marker": "assets/my-network-version/release.css"});</script><!-- app-update:end --></body></html>

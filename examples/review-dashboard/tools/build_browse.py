@@ -12,6 +12,15 @@ def build_browse(root, data):
     assets = root / 'src/browse'
     sources = {row['source_id']: row for row in data['sources']}
     findings = {row['canonical_id']: row for row in data['items']}
+    # These source timestamps belong to the fictional direct threads.
+    chats = {c['conversation_id']: c for c in data['conversations'] if c.get('type') == 'direct' and c.get('is_group') is False}
+    latest_by_chat = {}
+    for finding in data['items']:
+        for event in finding.get('evidence_events', []):
+            cid = event.get('conversation_id')
+            if cid in chats:
+                stamp = sources[event['source_id']].get('date', '')
+                latest_by_chat[cid] = max(stamp, latest_by_chat.get(cid, ''))
     people = []
     for person in data['people']:
         pid = person['person_id']
@@ -27,6 +36,12 @@ def build_browse(root, data):
                            channels=sorted({channels[sources[sid]['service']] for sid in refs}),
                            latest=max((sources[sid]['date'][:10] for sid in refs), default=''),
                            roles=sorted(roles), profile_href='wiki/' + quote(pid) + '.html'))
+        direct = [(latest_by_chat.get(cid, ''), c['channel']) for cid, c in chats.items()
+                  if cid == c['channel']+'-'+pid]
+        if direct and max(direct)[0]:
+            at, channel = max(direct)
+            people[-1]['contact_at'] = at
+            people[-1]['contact_label'] = at[:10] + ' · ' + channels.get(channel, channel)
         if person.get('relationship_strength') in ('close', 'weak'):
             people[-1]['relationship_strength'] = person['relationship_strength']
             people[-1]['relationship_as_of'] = person.get('relationship_as_of', '')
@@ -91,6 +106,8 @@ def build_browse(root, data):
         controls = '<p><a href="design/Catch-up%20studio.html">Catch-up prompts</a> <small>Prototype</small></p>' + controls
     controls = '<p><a href="Catch-ups.html">Catch-ups</a></p>' + controls
     controls = controls.replace('class="goals-grid"', 'class="goals-grid shortlist-page"')
+    from goal_queues import review_queues
+    controls = review_queues(data['relationships']) + controls
     controls += '<style>' + (assets / 'goal-shortlists.css').read_text() + '</style>'
     controls += '<script>' + (assets / 'goal-shortlists.js').read_text() + '</script>'
     write_page('Goals', 'Review example goals and your next steps.', controls, {'goals': goals}, 'goals.js')

@@ -20,3 +20,9 @@ Use one of these prompts for the task at hand. Replace bracketed terms with iden
 - **Navigation and exports.** “Make people searchable from a shared switcher. Show a useful search hint, recent selections, a descriptive tab title and a page index. Preserve the search and open disclosures on return. Provide CSV and JSON for each eligible collection with stable IDs, evidence, coverage and active scope.”
 - **Design review.** “Compare the existing view with [proposal] using the same sample record. Use a distinct reading surface for a group of data, quiet disclosure controls and a bounded line length. At narrow and wide widths, check keyboard operation, actual cell backgrounds, deep links and source access.”
 - **Repeatable handoff.** “Keep original requests and evidence in the private project. Factor reusable instructions and behavior into the sample repo, build against fictional data, and verify the pushed branch. Track the next actor, outstanding evidence and suggested review date. Check another contributor's branch against the current base before describing conflicts.”
+
+## Weekly relationship review
+
+Start with two questions. Whom did the owner explicitly want to stay in touch with? Which introduction or contact exchange still needs a next step? Open a dated exchange, check later messages across linked sources, and identify whose turn it is. For each decision, keep the source, review state and reason to revisit. A useful test is whether a saved decision survives a reload and whether new evidence explains why a lead returns.
+
+Use the profile to prepare for that action. Show a short excerpt or an attributable summary of the latest direct message, including a voice transcript when available. Keep the original accessible. In the people table, sort direct communication independently of the date of evidence cited by a finding. A message date and an in-person meeting date answer different questions.

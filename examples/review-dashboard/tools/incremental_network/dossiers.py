@@ -139,7 +139,7 @@ def field_details(fields, items=None, themes=()):
                 brief_rows[pair] = ('<li><div><span>'+escape(org)+'</span> · '+escape(role)
                                     +when+'</div><div class="brief-refs">'+refs+'</div></li>')
             if brief_roles and kind == 'birthday':
-                brief_birthdays.append('<p class="brief-birthday">Birthday · '+escape(sub)+' '+refs+'</p>')
+                brief_birthdays.append('<dt>Birthday</dt><dd>'+escape(sub)+' '+refs+'</dd>')
             fact_class = ' class="fh-birthday"' if kind == 'birthday' else ''
             rows.append('<li'+fact_class+'><div class="fh-identity"><strong>'+escape(title)+'</strong>'+('<span>'+escape(sub)+'</span>' if sub else '')+'</div><span class="fh-tenure">'+escape(time)+'</span><span class="fh-refs">'+refs+'</span></li>')
             # Use the same reconciled facts, tenure and source panels in both orientations.
@@ -208,10 +208,10 @@ def field_details(fields, items=None, themes=()):
                               +str(index)+'">'+escape(title)+'</a></p>')
                 break
         personal = ('<div class="brief-personal"'+('' if brief_birthdays else ' hidden')+'>'
-                    '<h3>Personal</h3><div data-brief-family></div>'+''.join(brief_birthdays)+'</div>')
+                    '<h3>Personal</h3><div data-brief-family></div></div>')
         brief = ('<section id="conversation-brief" aria-labelledby="brief-title"><h2 id="brief-title">Conversation brief</h2>'
                  '<div class="brief-columns">'+personal+'</div>'
-                 +('<dl class="brief-context">'+''.join(brief_context)+'</dl>' if brief_context else '')
+                 +('<dl class="brief-context">'+''.join(brief_birthdays + brief_context)+'</dl>' if brief_birthdays or brief_context else '')
                  +theme_link+'</section>')
         style += Path(__file__).with_name('conversation-brief.css').read_text()
         details = '<div class="brief-with-details">'+brief+details+'</div>'

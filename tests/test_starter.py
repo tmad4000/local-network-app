@@ -23,6 +23,7 @@ class Starter(unittest.TestCase):
         records = project(self.root, "ordinary")["items"]
         contact = project(self.root, "ordinary")["latest_contacts"]["Remy Vale"]
         self.assertEqual((contact["channel"], contact["direction"]), ("Messages", "in"))
+        self.assertEqual(contact["excerpt"], "I started a neighborhood stargazing club today.")
         details = [row for row in records if row.get("profile_person") == "Remy Vale"]
         self.assertEqual(len(details), 2)
         career = next(row for row in details if row["brief_rank"])

@@ -178,7 +178,9 @@ def project(root, view):
                     raise ValueError("Native message timestamps need a time zone.")
                 stamp = instant.astimezone(timezone.utc).isoformat(timespec="microseconds")
                 if peer not in contacts or stamp > contacts[peer]["sent_at"]:
-                    contacts[peer] = dict(sent_at=stamp, channel=s.split("/")[0],
+                    text = ' '.join(event['text'].split())
+                    preview = text if len(text) <= 180 else text[:179].rstrip() + '…'
+                    contacts[peer] = dict(excerpt=preview, sent_at=stamp, channel=s.split("/")[0],
                                           url="./transcripts/" + quote(s),
                                           direction=event.get("direction") or ("in" if event["author"] == peer else ""))
         # A supplied native stream owns tag extraction for its entire conversation.

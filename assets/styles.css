@@ -10,3 +10,5 @@
 #profile-overview li small { color: var(--muted); }
 #profile-overview details { margin-top: .6rem; padding-top: .45rem; border-top: 1px solid var(--rule); }
 #profile-overview summary { cursor: pointer; font-size: .9rem; font-weight: 400; }
+
+.latest-contact-preview{display:block;max-width:65ch;margin-block-start:.2rem;overflow-wrap:anywhere}

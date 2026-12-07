@@ -79,21 +79,21 @@ function goalEvidence(goal) {
 function render() {
   const target=$('goals');target.replaceChildren();
   const primary=['life-mate','introductions'];
-  const featured=primary.map(id=>data.goals.find(goal=>goal.id===id)).filter(Boolean);
-  const secondary=data.goals.filter(goal=>!primary.includes(goal.id));
   const groups=[
-    ['', featured],
-    ['Review past conversations', secondary.filter(goal=>goal.tracking && goal.tracking!=='Ongoing')],
-    ['Ongoing goals', secondary.filter(goal=>goal.tracking==='Ongoing')],
-    ['', secondary.filter(goal=>!goal.tracking)]
+    ['People lists',['life-mate','invite','workshops']],
+    ['Introductions and follow-ups',['introductions','scientists','resources']],
+    ['Staying in touch',['reconnect']],
+    ['Open questions',['answers','questions']]
   ];
-  for(const [title, goals] of groups) {
-    if(title && goals.length) {
-      const heading=el('h2',title);
-      heading.setAttribute('style','grid-column:1 / -1');
-      target.append(heading);
-    }
-    for(const goal of goals) renderGoal(target,goal,primary.includes(goal.id));
+  const known=new Set(groups.flatMap(([,ids])=>ids));
+  groups.push(['Other goals',data.goals.map(g=>g.id).filter(id=>!known.has(id))]);
+  for(const [label,ids] of groups){
+    const goals=ids.map(id=>data.goals.find(g=>g.id===id)).filter(Boolean);
+    if(!goals.length)continue;
+    const section=el('section',undefined,'goal-group');
+    const heading=el('h2',label);heading.id='group-'+goals[0].id;
+    section.setAttribute('aria-labelledby',heading.id);section.append(heading);target.append(section);
+    for(const goal of goals)renderGoal(section,goal,primary.includes(goal.id));
   }
   updateSummary();
   globalThis.renderOwnerGoalShortlists?.();
@@ -102,7 +102,7 @@ function renderGoal(target,goal,first) {
     const card=el(first?'section':'details',undefined,first?'goal-card':'goal-card goal-secondary');card.id=goal.id;
     const heading=el(first?'div':'summary',undefined,'goal-heading'),badge=el('span',undefined,'goal-status');badge.id='goal-status-'+goal.id;
     const title={'life-mate':'Life-mate candidates','introductions':'Recovered introduction drafts'}[goal.id]||goal.title;
-    heading.append(el(first?'h2':'span',title),badge);card.append(heading);
+    heading.append(el(first?'h3':'span',title),badge);card.append(heading);
     if(first){
       const shortlist=el('div',undefined,'goal-shortlist');shortlist.id='shortlist-'+goal.id;
       shortlist.append(el('p','Open your local Goals page to view this private list.','muted'));card.append(shortlist);

@@ -46,6 +46,8 @@ def make_demo(root):
         ("s1","Sol Reed","#to-do #astronomy","r2"),
         ("r3","Remy Vale","The north gate is the observing entrance. #fieldnote",None),
         ("r4","Remy Vale","https://example.org/night-sky",None),
+        ("r5","Remy Vale","I build exhibits at Lantern Lab.",None),
+        ("r6","Remy Vale","I started a neighborhood stargazing club today.",None),
     ]
     with (root/"messages.jsonl").open("w") as f:
         for i,(mid,author,text,parent) in enumerate(messages,1):

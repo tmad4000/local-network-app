@@ -89,6 +89,7 @@
       link.href=contact.url;
       line.append(link);
       if(contact.direction)line.append(contact.direction==='in'?' · They wrote':' · You wrote');
+      if(contact.excerpt)line.append(node('span','“'+contact.excerpt+'”','latest-contact-preview'));
       host.append(line);
     }
     host.hidden=false;
@@ -109,7 +110,7 @@
   }
   function render(){
     renderBrief();
-    const names=[...new Set(data.items.flatMap(r=>r.people))].sort((a,b)=>a.localeCompare(b));
+    const names=[...new Set(data.items.flatMap(r=>r.people))].sort((a,b)=>(data.latest_contacts?.[b]?.sent_at||'').localeCompare(data.latest_contacts?.[a]?.sent_at||'')||a.localeCompare(b));
     $('people').replaceChildren();for(const n of ['',...names]){const b=button(n||'Everyone',()=>go(n,sections[0]));b.setAttribute('aria-current',String(n===person));$('people').append(b);}
     $('title').textContent=person||'All findings';document.title=[person,section,'My Network'].filter(Boolean).join(' · ');
     $('sections').replaceChildren();for(const s of sections){const b=button(s,()=>go(person,s));b.setAttribute('aria-current',String(s===section));$('sections').append(b);}

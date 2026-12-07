@@ -27,7 +27,7 @@
 .brief-with-details .fh > summary:hover { background: var(--bg); }
 .brief-with-details .fh[open] > summary { border-radius: 0; }
 
-.brief-context { display: grid; grid-template-columns: fit-content(10rem) minmax(0,1fr); gap: 4px 12px; margin: 10px 0 0; font-size: 14px; line-height: 1.45; }
+.brief-context { display: grid; grid-template-columns: fit-content(10rem) minmax(0,1fr); align-items: baseline; gap: 4px 10px; margin: 8px 0 0; font-size: 14px; line-height: 1.45; }
 .brief-context dt { color: var(--muted); }
 .brief-context dd { margin: 0; }
 
