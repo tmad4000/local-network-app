@@ -29,11 +29,15 @@ def install(root,data):
             basis='inferred' if kind=='Goal' else 'direct',state=state,tags=[tag,topic.lower()],links=[],
             date=f['source_created_at'][:10],source_ids=f['source_ids'],summary=f['body'],
             evidence='Review.html#search='+quote(f['canonical_id'],safe=''),profile_url='wiki/'+quote(pid)+'.html'))
+    sources={s['source_id']:s for s in data['sources']}
     conversations={c['conversation_id']:c for c in data['conversations']}
     for row in rows:
         fact=items[row['finding']]
         row.update(speaker_id=row['person'],speaker_name=row['name'],scope='',owner_role='',owner_role_source='',
                    group_chats=[{'id':cid,'name':conversations[cid]['title']} for cid in fact['conversation_ids'] if conversations[cid].get('is_group') is True])
+        row.update(idea_base=row['kind']=='Project idea',detail=fact['body'],context=[
+            dict(source_id=sid,date=sources[sid]['date'][:10],text=e['text'],form='Fictional message excerpt')
+            for sid in row['source_ids'] for e in sources[sid].get('reviewed_excerpts',[])])
         if row['person']=='self' or row['kind']=='Intention':
             row['owner_role']='Requested a venue' if row['person']=='self' else 'Assigned the workshop outline'
             row['owner_role_source']=row['source_ids'][0]
