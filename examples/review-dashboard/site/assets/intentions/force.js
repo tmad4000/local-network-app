@@ -53,10 +53,8 @@ function forceMap(found, viewport, field) {
         if (field === 'tags' || tags.get(tag) > 1) membership('tag', tag, tag, claim);
       }
     }
-    if (field === 'network' || field === 'name') {
-      // Never merge unknown owners or two actors merely because their names match.
-      membership(r.person ? 'person' : 'discussion', r.person || r.id, r.name, claim);
-    } else if (field !== 'tags') membership(field, r[field], r[field], claim);
+    if (field === 'name' || (field === 'network' && !claim.neighbors.size)) membership('topic', r.topic, r.topic, claim);
+    else if (field !== 'network' && field !== 'tags') membership(field, r[field], r[field], claim);
   }
   for (const [id, a] of claims) {
     for (const [relation, target] of a.record.links) {
@@ -136,14 +134,16 @@ function forceMap(found, viewport, field) {
 
   const svg = svgEl('svg', {viewBox:'0 0 '+width+' '+height, 'aria-label':'Force-directed intentions graph'});
   viewport.append(svg);
-  for (const edge of edges) {
+  function attachEdge(edge) {
     edge.line = svgEl('line', {class:'edge'+(edge.relation ? ' semantic' : '')});
     if (edge.relation) edge.line.append(svgEl('title', {}, edge.a.label+' → '+edge.relation+' → '+edge.b.label));
-    svg.append(edge.line);
+    svg.insertBefore(edge.line,svg.querySelector('.node'));
   }
+  edges.forEach(attachEdge);
   let active = claims.get(selected), dragNode;
   function highlight(focus) {
     for (const n of nodes) n.el.classList.toggle('dim', !!focus && n !== focus && !focus.neighbors.has(n));
+    for (const n of nodes) n.el.classList.toggle('pinned',n===active);
     for (const e of edges) e.line.classList.toggle('dim', !!focus && e.a !== focus && e.b !== focus);
   }
   function select(n) {
@@ -169,7 +169,7 @@ function forceMap(found, viewport, field) {
       for (const [key,val] of [['x1',a.x],['y1',a.y],['x2',b.x],['y2',b.y]]) line.setAttribute(key,val);
     }
   }
-  for (const n of nodes) {
+  function attachNode(n) {
     const g = svgEl('g',{class:'node force-node'+(n.hub?' hub':''),role:'button',tabindex:0,'aria-label':n.label});
     n.el = g;
     if (!n.hub) { g.classList.toggle('by-owner',n.record.speaker_id==='self'); g.dataset.id = n.record.id; g.classList.toggle('selected', n === active); }
@@ -178,14 +178,24 @@ function forceMap(found, viewport, field) {
     if (n.hub) g.style.setProperty('--hub',n.color);
     n.lines.forEach((line,i)=>g.append(svgEl('text',{'text-anchor':'middle',y:(i-(n.lines.length-1)/2)*17+5-(n.byline?8:0)},line)));
     if(n.byline)g.append(svgEl('text',{class:'byline','text-anchor':'middle',y:n.h/2-7},n.byline));
-    g.onpointerenter = () => { if (!dragNode) highlight(n); };
-    g.onpointerleave = () => { if (!dragNode) highlight(active); };
-    g.onfocus = () => highlight(n);
-    g.onblur = () => highlight(active);
+    function preview(){
+      if(dragNode)return;
+      highlight(n);
+      if(!active && !n.hub)inspect(n.record.id);
+    }
+    function endPreview(){
+      if(dragNode)return;
+      highlight(active);
+      if(!active)inspect('');
+    }
+    g.onpointerenter = e => { if(e.pointerType!=='touch')preview(); };
+    g.onpointerleave = endPreview;
+    g.onfocus = preview;
+    g.onblur = endPreview;
     g.onkeydown = e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); select(n); } };
     g.onclick = e => { if (!g.suppressClick) select(n); g.suppressClick = false; };
     g.onpointerdown = e => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || (e.pointerType==='touch' && active!==n)) return;
       g.suppressClick = false;
       dragNode = {n,id:e.pointerId,startX:e.clientX,startY:e.clientY,x:n.x,y:n.y};
       g.setPointerCapture(e.pointerId);
@@ -208,10 +218,84 @@ function forceMap(found, viewport, field) {
     };
     svg.append(g);
   }
+  nodes.forEach(attachNode);
   svg.onpointerover = e => { if (!dragNode && !e.target.closest('.node')) highlight(active); };
   // Detail links can select a second claim without rebuilding the graph.
   svg.addEventListener('claim-selected', e => { active=claims.get(e.detail); highlight(active); });
-  paint(); highlight(active);
+  // Keep the idea positions and camera fixed when changing context layers.
+  const overlays = new Map();
+  function overlayPosition(group) {
+    const center = {
+      x:group.members.reduce((v,n)=>v+n.x,0)/group.members.length,
+      y:group.members.reduce((v,n)=>v+n.y,0)/group.members.length
+    };
+    let best, bestCost=Infinity;
+    for (let i=0;i<220;i++) {
+      const radius=32+16*Math.sqrt(i), angle=i*2.4;
+      group.x=center.x+radius*Math.cos(angle); group.y=center.y+radius*Math.sin(angle);
+      bounded(group);
+      let cost=Math.hypot(group.x-center.x,group.y-center.y);
+      for (const other of nodes) {
+        if (other===group || !Number.isFinite(other.x)) continue;
+        const overlapX=(group.w+other.w)/2+7-Math.abs(group.x-other.x);
+        const overlapY=(group.h+other.h)/2+7-Math.abs(group.y-other.y);
+        if(overlapX>0 && overlapY>0)cost+=100+overlapX*overlapY;
+      }
+      if(cost<bestCost){best=[group.x,group.y];bestCost=cost;}
+    }
+    [group.x,group.y]=best;group.homeX=group.x;group.homeY=group.y;
+  }
+  function updateLayers() {
+    const desired=new Map();
+    function add(type,key,label,claim,role) {
+      if(!key)return;
+      const id=type+'/'+key;
+      if(!desired.has(id))desired.set(id,{type,label,members:new Map()});
+      const members=desired.get(id).members;
+      const previous=members.get(claim);
+      members.set(claim,previous?previous+' · '+role:role);
+    }
+    for(const claim of claims.values()){
+      const r=claim.record;
+      if($('people-layer').checked){
+        add('Person',r.person,r.name,claim,r.basis==='direct'?'Stated by':'Credited to');
+        if(r.speaker_id!==r.person)add('Person',r.speaker_id,r.speaker_name,claim,'Reported by');
+        if(r.owner_role && r.person!=='self' && r.speaker_id!=='self')add('Person','self',owner,claim,r.owner_role);
+      }
+      if($('chat-layer').checked)for(const chat of r.group_chats||[])add('Group chat',chat.id,chat.name,claim,'Discussed in');
+    }
+    for(const [id,n] of overlays){
+      if(desired.has(id))continue;
+      if(active===n)jump('');
+      n.el.remove();nodes.splice(nodes.indexOf(n),1);
+      for(const m of n.neighbors)m.neighbors.delete(n);
+      for(let i=edges.length-1;i>=0;i--){
+        if(edges[i].a===n){edges[i].line.remove();edges.splice(i,1);}
+      }
+      overlays.delete(id);
+    }
+    for(const [id,spec] of desired){
+      if(overlays.has(id))continue;
+      const n=makeNode(spec.label,true,spec.type==='Person'?'#638caa':'#97749d');
+      n.type=spec.type;n.members=[...spec.members.keys()];n.layer=true;
+      n.byline=spec.type;n.h+=16;
+      overlayPosition(n); attachNode(n);
+      n.el.dataset.layer=spec.type;
+      for(const [member,role] of spec.members){
+        connect(n,member,'');
+        const edge=edges[edges.length-1];attachEdge(edge);
+        edge.line.classList.add('context-edge');
+        edge.line.append(svgEl('title',{},spec.label+' · '+role+' · '+member.label));
+      }
+      overlays.set(id,n);
+    }
+    paint();highlight(active);
+    const chatCount=[...overlays.values()].filter(n=>n.type==='Group chat').length;
+    $('layer-note').textContent=$('chat-layer').checked ? chatCount+' verified group chat'+(chatCount===1?'':'s')+' in this view' : '';
+  }
+  svg.addEventListener('layers-changed', updateLayers);
+  updateLayers();
+
   const fit = Math.min(1.25, viewport.clientWidth/width, viewport.clientHeight/height);
   scale = viewport.clientWidth < 600 ? Math.max(.72, fit) : fit;
   resize();

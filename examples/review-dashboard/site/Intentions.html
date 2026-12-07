@@ -6,12 +6,13 @@
 .graph-mode{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:7px;padding:2px}
 .graph-mode button{border:0;background:transparent;font-size:14px;padding:5px 12px}
 .graph-mode button[aria-pressed=true]{background:var(--accent);color:var(--card)}
-.force-node{touch-action:none}.force-node text{font-size:13px}.force-node.hub text{font-size:15px;font-weight:600}
+.force-node{touch-action:pan-x pan-y}.force-node.pinned{touch-action:none}.force-node text{font-size:13px}.force-node.hub text{font-size:15px;font-weight:600}
 .force-node.hub rect{stroke:var(--hub);stroke-width:2;fill:color-mix(in srgb,var(--hub) 12%,var(--card))}
 .force-node:focus-visible rect{stroke-width:3;stroke:var(--accent)}
 .force-node.dim{opacity:.34}.edge.dim{opacity:.16}.member{display:block;text-align:left;margin:.4em 0;width:100%}
 .viewport.force svg{margin:auto}.viewport.force{align-content:safe center}.zoom #hint{color:var(--muted);font-size:13px}
 .controls{display:grid;gap:8px}.filter-row,#types,#fine-types{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.filter-options summary,.fine summary,.downloads summary{font-size:13px;color:var(--muted)}.filter-options[open]>.filter-row{margin-top:8px}.filter-row button{font-size:14px}.filter-row [aria-pressed=true]:not(.graph-mode button){border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}.filter-row [aria-pressed=mixed]{border-style:dashed}.fine[open]{flex-basis:100%}#fine-types{margin:6px 0}.downloads[open]{display:flex;gap:5px;align-items:center}.context{max-height:24rem;overflow:auto;overflow-wrap:anywhere}.context p{white-space:pre-line}.context article+article{border-top:1px solid var(--rule);padding-top:8px}.context article{margin:8px 0}.owner-highlight .by-owner rect,.viewport.owner-highlight .results .by-owner{stroke:var(--accent);stroke-width:3;border-left:4px solid var(--accent)}.force-node .byline{font-size:11px;fill:var(--muted)}#detail>button{margin-top:10px}.zoom label{font-size:14px}
+.layer-switches:not([hidden]){display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.layer-switches label{white-space:nowrap}.context-edge{stroke-dasharray:2 3}.node.pinned rect{stroke:var(--accent);stroke-width:2.5}.by-owner text.byline{font-weight:650}#types .size{font-size:.8em;color:var(--muted);margin-left:5px}
 </style></head><body><main><header><h1>Network intentions</h1><nav><a href="Projects.html">Projects &amp; ideas</a><a href="People.html">People</a></nav></header>
 <p>Fictional example. Explore what people want to do, what they are building, and the approaches they have suggested. Each record opens its dated evidence.</p>
 <section class="controls" aria-label="Filter intentions">
@@ -21,8 +22,8 @@
 <div class="filter-row"><span class="meta">Types</span><div id="types" role="group" aria-label="Filter by one or more types"></div><details class="fine"><summary>More types</summary><div id="fine-types"></div></details><button id="reset-types" hidden>Clear types</button></div>
 <details class="filter-options"><summary>More filters &amp; display</summary><div class="filter-row"><label>Credited to <select id="person"><option value="">Everyone</option></select></label><label>Attribution <select id="basis"><option value="">All evidence</option></select></label><label><input type="checkbox" id="names" checked> Show names on records</label><label><input type="checkbox" id="highlight"> <span id="highlight-label"></span></label></div></details></section>
 
-<div class="zoom"><label>Group by <select id="group"><option value="topic">Topic</option><option value="network">People and shared tags</option><option value="tags">Tag</option><option value="name">Person or discussion</option><option value="kind">Record type</option></select></label><div class="graph-mode" role="group" aria-label="Map layout"><button id="grouped" aria-pressed="true">Grouped</button><button id="force" aria-pressed="false">Force-directed</button></div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit map</button><button id="toggle">List view</button><small id="count" aria-live="polite"></small><details class="downloads"><summary>Download view</summary><button data-format="csv">CSV</button> <button data-format="json">JSON</button></details><span id="hint" hidden>Drag a node to rearrange · Select a cluster to explore</span></div><div class="layout"><div id="viewport" class="viewport" tabindex="0" aria-label="Scrollable network map"></div><aside id="detail" aria-live="polite"></aside></div>
-<details class="notes"><summary>How to read the map and its coverage</summary><p id="coverage"></p><p>A topic groups related statements. Grouping by tag connects a record to each applicable tag. Dashed edges connect claims with a reviewed relationship such as a proposed answer to a problem. The detail panel gives the direction.</p><p>“Direct” records what the speaker proposed, wanted, offered, or reported doing. “Inferred” is an interpretation of a purpose. “Reported by another person” keeps the attribution visible. A group discussion can have a useful idea with no identified owner. All statuses describe the cited exchange. Current progress may have changed.</p><p>Routine scheduling and logistics were left out during review. Offers and invitations have their own switch because they can reveal collaborators without implying project ownership.</p></details>
+<div class="zoom"><label>Group by <select id="group"><option value="topic">Topic</option><option value="network">People and shared tags</option><option value="tags">Tag</option><option value="name">Person or discussion</option><option value="kind">Record type</option></select></label><div class="graph-mode" role="group" aria-label="Map layout"><button id="grouped" aria-pressed="true">Grouped</button><button id="force" aria-pressed="false">Force-directed</button></div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit map</button><button id="toggle">List view</button><div class="layer-switches" id="layers"><label><input id="people-layer" type="checkbox"> People nodes</label><label><input id="chat-layer" type="checkbox"> Group chat nodes</label><small id="layer-note"></small></div><small id="count" aria-live="polite"></small><details class="downloads"><summary>Download view</summary><button data-format="csv">CSV</button> <button data-format="json">JSON</button></details><span id="hint" hidden>Hover to preview · Click to pin · Esc to clear</span></div><div class="layout"><div id="viewport" class="viewport" tabindex="0" aria-label="Scrollable network map"></div><aside id="detail" aria-live="polite"></aside></div>
+<details class="notes"><summary>How to read the map and its coverage</summary><p id="coverage"></p><p>A topic groups related statements. Grouping by tag connects a record to each applicable tag. Dashed edges connect claims with a reviewed relationship such as a proposed answer to a problem. The detail panel gives the direction.</p><p>“Direct” records what the speaker proposed, wanted, offered, or reported doing. “Inferred” is an interpretation of a purpose. “Reported by another person” keeps the attribution visible. A group discussion can have a useful idea with no identified owner. All statuses describe the cited exchange. Current progress may have changed.</p><p>Idea base includes reviewed entries with a concrete project, idea, question or approach. All records also includes personal aspirations, general intentions and unreviewed candidates. In the force-directed view, People nodes show credited people, reporters and documented participation. Group chat nodes show verified source conversations.</p></details>
 
 <p><small>Download all records · <a href="assets/intentions/intentions.csv" download>CSV</a> · <a href="assets/intentions/intentions.json" download>JSON</a></small></p></main>
 <script src="assets/intentions/force.js"></script><script id="map-data" type="application/json">{"owner_name": "Demo Owner", "rows": [{"id": "demo-intent-1", "finding": "finding:synthetic:0001", "person": "demo-person-1", "name": "Alex Example", "topic": "Gatherings", "kind": "Project idea", "label": "Organize a board-game evening", "basis": "direct", "state": "Venue being sought", "tags": ["board games", "gatherings"], "links": [["requires", "demo-intent-2"]], "date": "2023-01-01", "source_ids": ["whatsapp:synthetic:0001"], "summary": "Could you suggest a room for our fictional board-game evening?", "evidence": "Review.html#search=finding%3Asynthetic%3A0001", "profile_url": "wiki/demo-person-1.html", "speaker_id": "demo-person-1", "speaker_name": "Alex Example", "scope": "", "owner_role": "", "owner_role_source": "", "group_chats": [{"id": "demo-garden-group", "name": "Imaginary Community Garden"}], "idea_base": true, "detail": "Could you suggest a room for our fictional board-game evening?", "context": [{"source_id": "whatsapp:synthetic:0001", "date": "2023-01-01", "text": "Could you suggest a room for our fictional board-game evening?", "form": "Fictional message excerpt"}]}, {"id": "demo-intent-2", "finding": "finding:synthetic:0001", "person": "demo-person-1", "name": "Alex Example", "topic": "Gatherings", "kind": "Goal", "label": "Find a venue for the board-game evening", "basis": "inferred", "state": "Inferred from request", "tags": ["venue", "gatherings"], "links": [], "date": "2023-01-01", "source_ids": ["whatsapp:synthetic:0001"], "summary": "Could you suggest a room for our fictional board-game evening?", "evidence": "Review.html#search=finding%3Asynthetic%3A0001", "profile_url": "wiki/demo-person-1.html", "speaker_id": "demo-person-1", "speaker_name": "Alex Example", "scope": "", "owner_role": "", "owner_role_source": "", "group_chats": [{"id": "demo-garden-group", "name": "Imaginary Community Garden"}], "idea_base": false, "detail": "Could you suggest a room for our fictional board-game evening?", "context": [{"source_id": "whatsapp:synthetic:0001", "date": "2023-01-01", "text": "Could you suggest a room for our fictional board-game evening?", "form": "Fictional message excerpt"}]}, {"id": "demo-intent-3", "finding": "finding:synthetic:0002", "person": "demo-person-1", "name": "Alex Example", "topic": "Learning", "kind": "Intention", "label": "Send the pottery workshop outline", "basis": "direct", "state": "Promised", "tags": ["pottery", "learning"], "links": [], "date": "2023-01-05", "source_ids": ["whatsapp:synthetic:0002"], "summary": "I will send the imaginary pottery workshop outline on Friday.", "evidence": "Review.html#search=finding%3Asynthetic%3A0002", "profile_url": "wiki/demo-person-1.html", "speaker_id": "demo-person-1", "speaker_name": "Alex Example", "scope": "", "owner_role": "Assigned the workshop outline", "owner_role_source": "whatsapp:synthetic:0002", "group_chats": [], "idea_base": false, "detail": "I will send the imaginary pottery workshop outline on Friday.", "context": [{"source_id": "whatsapp:synthetic:0002", "date": "2023-01-05", "text": "I will send the imaginary pottery workshop outline on Friday.", "form": "Fictional message excerpt"}]}, {"id": "demo-intent-4", "finding": "finding:synthetic:0013", "person": "self", "name": "Demo Owner", "topic": "Gatherings", "kind": "Project idea", "label": "Plan a second board-game evening", "basis": "direct", "state": "Venue requested", "tags": ["board games", "gatherings"], "links": [], "date": "2023-02-18", "source_ids": ["imessage:synthetic:0013"], "summary": "Could you suggest a room for our fictional board-game evening?", "evidence": "Review.html#search=finding%3Asynthetic%3A0013", "profile_url": "wiki/self.html", "speaker_id": "self", "speaker_name": "Demo Owner", "scope": "", "owner_role": "Requested a venue", "owner_role_source": "imessage:synthetic:0013", "group_chats": [], "idea_base": true, "detail": "Could you suggest a room for our fictional board-game evening?", "context": [{"source_id": "imessage:synthetic:0013", "date": "2023-02-18", "text": "Could you suggest a room for our fictional board-game evening?", "form": "Fictional message excerpt"}]}, {"id": "demo-intent-5", "finding": "finding:synthetic:0004", "person": "demo-person-1", "name": "Alex Example", "topic": "Gatherings", "kind": "Offer", "label": "Lend folding tables for the event", "basis": "direct", "state": "Offered", "tags": ["equipment", "gatherings"], "links": [], "date": "2023-01-13", "source_ids": ["imessage:synthetic:0004"], "summary": "I can lend three folding tables for the fictional event.", "evidence": "Review.html#search=finding%3Asynthetic%3A0004", "profile_url": "wiki/demo-person-1.html", "speaker_id": "demo-person-1", "speaker_name": "Alex Example", "scope": "", "owner_role": "", "owner_role_source": "", "group_chats": [], "idea_base": false, "detail": "I can lend three folding tables for the fictional event.", "context": [{"source_id": "imessage:synthetic:0004", "date": "2023-01-13", "text": "I can lend three folding tables for the fictional event.", "form": "Fictional message excerpt"}]}], "reviewed_count": 5, "findings_scanned": 240}</script><script>
@@ -31,6 +32,7 @@ const ns='http://www.w3.org/2000/svg',byId=new Map(records.map(r=>[r.id,r])),par
 let selected=params.get('claim')||'',scale=1,list=false,width=1000,height=700;
 let force = new URLSearchParams(location.search).get('layout') === 'force';
 function setLayout(value) {
+  if(value && !force && ['name','network'].includes($('group').value))$('people-layer').checked=true;
   force = value;
   list = false;
   scale = 1;
@@ -95,6 +97,11 @@ $('role').onclick = () => { $('role').setAttribute('aria-pressed',String($('role
 function syncControls() {
   for (const b of document.querySelectorAll('[data-kinds]')) {
     const ks = JSON.parse(b.dataset.kinds);
+    if(b.parentElement.id==='types'){
+      const count=filterRows(true).filter(r=>ks.includes(r.kind)).length;
+      let badge=b.querySelector('.size');if(!badge){badge=element('span');badge.className='size';b.append(badge);}
+      badge.textContent=count;
+    }
     b.setAttribute('aria-pressed',ks.every(k=>types.has(k))?'true':ks.some(k=>types.has(k))?'mixed':'false');
   }
   for (const b of document.querySelectorAll('[data-scope]')) b.setAttribute('aria-pressed',String(b.dataset.scope===scope));
@@ -116,12 +123,12 @@ function changeExclusion(r) {
   jump(''); draw();
   if (!saved) $('count').append(' · Exclusions apply only in this tab');
 }
-function filterRows() {
+function filterRows(ignoreTypes=false) {
   const query=$('q').value.trim().toLowerCase();
   return records.filter(r=>{
     if (scope==='base' && (!r.idea_base || excluded.has(r.id))) return false;
     if (scope==='aside' && !excluded.has(r.id)) return false;
-    if (types.size && !types.has(r.kind)) return false;
+    if (!ignoreTypes && types.size && !types.has(r.kind)) return false;
     if ($('person').value && r.person!==$('person').value) return false;
     if ($('author').value && r.speaker_id!==$('author').value) return false;
     if ($('basis').value && r.basis!==$('basis').value) return false;
@@ -131,8 +138,11 @@ function filterRows() {
 }
 function downloadView(format) {
   const rows=filterRows();
+  const view={collection:scope,types:[...types],author:$('author').value,credited_to:$('person').value,
+    basis:$('basis').value,query:$('q').value,owner_involved:$('role').getAttribute('aria-pressed')==='true',
+    people_nodes:$('people-layer').checked,group_chat_nodes:$('chat-layer').checked,count:rows.length};
   let content;
-  if (format==='json') content=JSON.stringify({collection:scope,types:[...types],rows},null,2);
+  if (format==='json') content=JSON.stringify({view,rows},null,2);
   else {
     const columns=[...new Set(rows.flatMap(Object.keys))];
     if (!columns.length) columns.push('id','label','kind');
@@ -174,11 +184,13 @@ function relational(found,vp){
 function draw(){syncControls();const found=filterRows(),vp=$('viewport');vp.replaceChildren();
 vp.classList.toggle('owner-highlight',$('highlight').checked);
 vp.classList.toggle('force',force && !list);
+$('layers').hidden=!force || list;
+$('layer-note').textContent='';
 $('grouped').setAttribute('aria-pressed', String(!force && !list));
 $('force').setAttribute('aria-pressed', String(force && !list));
 $('hint').hidden = !force || list || !found.length;
 $('toggle').textContent=list?'Map view':'List view';
-$('count').textContent=found.length+' of '+records.length+' records';if(!found.some(r=>r.id===selected))selected='';inspect(selected);if(!found.length){vp.append(element('p','No records match these filters.'));return}
+$('count').textContent=found.length+' of '+records.length+' records';document.querySelector('.downloads summary').textContent='Download view ('+found.length+')';if(!found.some(r=>r.id===selected))selected='';inspect(selected);if(!found.length){vp.append(element('p','No records match these filters.'));return}
 if(list){const box=element('div');box.className='results';for(const r of found){const b=element('button',r.label);b.dataset.id=r.id;b.classList.toggle('by-owner',r.speaker_id==='self');b.append(element('small',($('names').checked?credit(r)+' · ':'')+r.kind+' · '+r.date));b.onclick=()=>jump(r.id);box.append(b)}vp.append(box);return}
 if(force){forceMap(found,vp,$('group').value);return}
 if($('group').value==='network'){relational(found,vp);return}
@@ -190,13 +202,19 @@ for(const [x,y,r,hx,hy] of occ)line(hx,hy,x+92,y,'');for(const r of found){for(c
 if(field==='tags'){for(const [x,y,r] of occ){const [a,b]=loc.get(r.id);if(a!==x+92||b!==y+24)line(a,b,x+92,y+24,'semantic')}}
 for(const [x,y,k,n] of hubs)svg.append(svgEl('text',{x,y,'text-anchor':'middle','font-weight':'650','font-size':15},k+' · '+n));
 for(const [x,y,r] of occ){const g=svgEl('g',{class:'node'+(selected===r.id?' selected':''),tabindex:0,role:'button','aria-label':r.label,'data-id':r.id});g.append(svgEl('title',{},r.label+' · '+r.name),svgEl('rect',{x,y,width:185,height:56,rx:6}));const parts=r.label.split(' ');let one='';while(parts.length&&(one+' '+parts[0]).trim().length<=27)one+=(one?' ':'')+parts.shift();const two=parts.join(' ');g.append(svgEl('text',{x:x+8,y:y+18,'font-size':12},one),svgEl('text',{x:x+8,y:y+33,'font-size':12},two.length>27?two.slice(0,26)+'…':two),svgEl('text',{x:x+8,y:y+49,'font-size':10},($('names').checked?r.name+' · ':'')+r.kind));g.classList.toggle('by-owner',r.speaker_id==='self');g.classList.toggle('by-owner',r.speaker_id==='self');g.onclick=()=>jump(r.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(r.id)}};svg.append(g)}resize()}
+for(const id of ['people-layer','chat-layer'])$(id).oninput=()=>{
+  $('viewport').querySelector('svg')?.dispatchEvent(new Event('layers-changed'));
+};
+$('group').addEventListener('input',()=>{
+  if(force && ['network','name'].includes($('group').value))$('people-layer').checked=true;
+});
 for(const id of ['group','person','author','q','basis','names','highlight'])$(id).addEventListener('input',draw);
 $('plus').onclick=()=>{scale=Math.min(2.5,scale*1.2);resize()};$('minus').onclick=()=>{scale=Math.max(.25,scale/1.2);resize()};$('fit').onclick=()=>{const v=$('viewport');scale=Math.min(1.5,v.clientWidth/width,v.clientHeight/height);resize()};$('toggle').onclick=()=>{list=!list;$('toggle').textContent=list?'Map view':'List view';draw()};
 let drag,backgroundStart;const vp=$('viewport');vp.onpointerdown=e=>{backgroundStart=e.button===0&&!e.target.closest('.node,button')?[e.clientX,e.clientY]:null;if(e.pointerType==='mouse'&&e.button===0&&!e.target.closest('.node,button')){drag=[e.clientX,e.clientY,vp.scrollLeft,vp.scrollTop];vp.setPointerCapture(e.pointerId)}};vp.onpointermove=e=>{if(drag){vp.scrollLeft=drag[2]+drag[0]-e.clientX;vp.scrollTop=drag[3]+drag[1]-e.clientY}};vp.onpointerup=e=>{if(backgroundStart && Math.hypot(e.clientX-backgroundStart[0],e.clientY-backgroundStart[1])<4)jump('');backgroundStart=null;};
 vp.onpointercancel=()=>{backgroundStart=null;drag=null};
 vp.onlostpointercapture=()=>{drag=null};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){jump('');vp.focus({preventScroll:true});}});
-const controlIds = ['group','person','author','q','basis','names','highlight'];
+const controlIds = ['group','person','author','q','basis','names','highlight','people-layer','chat-layer'];
 const savedView = history.state?.intentionsView;
 if (savedView) {
   scope=savedView.scope||scope;
@@ -466,4 +484,4 @@ window.addEventListener('app:before-refresh', e => {
     check();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
-})({"id": "c907f02e832e4c3db8c3e4b62430cceedc2b2d6742ea678f88cb064078ea9fd3", "builtAt": "2026-12-07T08:36:49.339Z", "app": "Network intentions", "channel": "development", "marker": "assets/intentions/version/release.css"});</script><!-- app-update:end --></body></html>
+})({"id": "0b6f460617412014273741ca997cb74ea79dffa6efb0afbd5e4e9dc531010635", "builtAt": "2026-12-07T08:39:04.514Z", "app": "Network intentions", "channel": "development", "marker": "assets/intentions/version/release.css"});</script><!-- app-update:end --></body></html>
