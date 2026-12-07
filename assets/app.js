@@ -69,9 +69,10 @@
     host.replaceChildren();host.hidden=true;
     if(!current)return;
     const records=data.items.filter(row=>row.profile_person===current);
-    if(!records.length)return;
-    function fact(row){
-      const line=node('li');
+    const contact=data.latest_contacts?.[current];
+    if(!records.length&&!contact)return;
+    function fact(row,tag='li'){
+      const line=node(tag);
       line.append(node('span',row.title));
       if(row.observed_on)line.append(node('small','Reported '+row.observed_on));
       line.append(button('View source',()=>source(row),'link'));
@@ -80,9 +81,21 @@
     const career=records.filter(row=>row.brief_rank).sort((a,b)=>a.brief_rank-b.brief_rank||a.id.localeCompare(b.id)).slice(0,3);
     const personal=records.filter(row=>row.profile_kind==='Personal update'&&row.observed_on).sort((a,b)=>b.observed_on.localeCompare(a.observed_on)||a.id.localeCompare(b.id))[0];
     const context=records.filter(row=>!['Personal update','Professional detail'].includes(row.profile_kind));
-    if(career.length||personal||context.length){
+    if(career.length)host.append(fact(career[0],'p'));
+    if(contact){
+      const date=new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date(contact.sent_at));
+      const line=node('p','Latest found · '+date+' · ');
+      const link=node('a',contact.channel);
+      link.href=contact.url;
+      line.append(link);
+      if(contact.direction)line.append(contact.direction==='in'?' · They wrote':' · You wrote');
+      host.append(line);
+    }
+    host.hidden=false;
+    if(!records.length)return;
+    if(personal||context.length){
       host.append(node('h2','Conversation brief'));
-      for(const [label,rows] of [['Career highlights',career],['Personal',personal?[personal]:[]],...context.map(row=>[row.profile_kind,[row]])]){
+      for(const [label,rows] of [['Personal',personal?[personal]:[]],...context.map(row=>[row.profile_kind,[row]])]){
         if(!rows.length)continue;
         const list=node('ul');
         for(const row of rows)list.append(fact(row));

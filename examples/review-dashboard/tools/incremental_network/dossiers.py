@@ -193,9 +193,12 @@ def field_details(fields, items=None, themes=()):
     mode = ('<label class="fh-mode"><span>View</span><select aria-label="Profile detail layout">'
             '<option value="compact">Compact</option><option value="detailed">Detailed</option>'
             '<option value="grouped">By relationship</option></select></label>')
+    highlights = ('<section class="fh-group brief-highlights"><h3>Career highlights</h3><ul>'
+                  +''.join(brief_rows[k] for k in dict.fromkeys(brief_roles) if k in brief_rows)
+                  +'</ul></section>') if brief_rows else ''
     details_label = 'All professional and personal details' if brief_rows else 'Professional history &amp; personal details'
     details = ('<details id="profile-facts" class="fh" data-density="compact">'
-               '<summary>'+details_label+'</summary><div class="fh-body">'+mode+body+'</div></details>')
+               '<summary>'+details_label+'</summary><div class="fh-body">'+mode+highlights+body+'</div></details>')
     if brief_rows:
         theme_link = ''
         for index, theme in enumerate(themes, 1):
@@ -207,9 +210,7 @@ def field_details(fields, items=None, themes=()):
         personal = ('<div class="brief-personal"'+('' if brief_birthdays else ' hidden')+'>'
                     '<h3>Personal</h3><div data-brief-family></div>'+''.join(brief_birthdays)+'</div>')
         brief = ('<section id="conversation-brief" aria-labelledby="brief-title"><h2 id="brief-title">Conversation brief</h2>'
-                 '<div class="brief-columns"><div><h3>Career highlights</h3><ul>'
-                 +''.join(brief_rows[k] for k in dict.fromkeys(brief_roles) if k in brief_rows)
-                 +'</ul></div>'+personal+'</div>'
+                 '<div class="brief-columns">'+personal+'</div>'
                  +('<dl class="brief-context">'+''.join(brief_context)+'</dl>' if brief_context else '')
                  +theme_link+'</section>')
         style += Path(__file__).with_name('conversation-brief.css').read_text()

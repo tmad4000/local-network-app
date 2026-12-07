@@ -30,3 +30,8 @@
 .brief-context { display: grid; grid-template-columns: fit-content(10rem) minmax(0,1fr); gap: 4px 12px; margin: 10px 0 0; font-size: 14px; line-height: 1.45; }
 .brief-context dt { color: var(--muted); }
 .brief-context dd { margin: 0; }
+
+.brief-highlights ul {list-style:none;padding:0}
+.brief-highlights li {display:flex;align-items:baseline;justify-content:space-between;gap:1rem;font-size:14px}
+.brief-highlights small {display:block;color:var(--muted)}
+.person-page .latest-contact {color:var(--text)}

@@ -25,6 +25,7 @@ def make_demo(root):
         writer = csv.writer(stream)
         writer.writerow(COLUMNS + ["id","asked_by","asked_of","line","coordination","through","context","brief_rank","observed_on"])
         writer.writerows(row + ["", ""] for row in [
+            ["Remy Vale", "Conversation", "Direct conversation", "Messages/Remy Vale.txt","direct","","","","","",""],
             ["Remy Vale", "Offer", "Bring a telescope on Friday", "Messages/Remy Vale.txt","telescope","","","1","","",""],
             ["Sol Reed", "Ask", "Sol asked about meeting at dusk.", "WhatsApp/Park night.txt","dusk","Sol Reed","","1","true","2025-06-01",""],
             ["Remy Vale", "Group conversation", "", "WhatsApp/Park night.txt","park","","","","","",""],
@@ -48,7 +49,7 @@ def make_demo(root):
     ]
     with (root/"messages.jsonl").open("w") as f:
         for i,(mid,author,text,parent) in enumerate(messages,1):
-            event=dict(source="Messages/Remy Vale.txt",id=mid,author=author,text=text,line=i,reply_to=parent)
+            event=dict(sent_at=f"2025-06-03T18:{i:02}:00+00:00",source="Messages/Remy Vale.txt",id=mid,author=author,text=text,line=i,reply_to=parent)
             if mid=="r4":
                 event["resource_titles"]={text:"Night sky observing guide"}
             f.write(json.dumps(event)+"\n")

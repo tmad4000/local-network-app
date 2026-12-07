@@ -53,6 +53,12 @@ for p in data['people']:
  details = profile_details.get(p['person_id'])
  detail_script = ''
  if details:
+  selection = details.get('conversation_brief_roles', [])
+  tagline = next((f for f in details.get('structured_fields', []) if selection and
+                  [f.get('organization'), f.get('role')] == selection[0]), None)
+  if tagline:
+   identity = '<p>'+esc(tagline['value'])+' · <a href="'+esc(tagline['url'])+'">Source</a></p>'
+   body = body.replace('</h1>', '</h1>'+identity, 1)
   brief = field_details(details)
   body = body.replace('<h2 id="preferences">', brief+'<h2 id="preferences">', 1)
   detail_script = (ROOT/'tools/incremental_network/fact-density.js').read_text()

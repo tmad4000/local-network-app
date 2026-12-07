@@ -17,10 +17,12 @@ class ConversationBriefTests(unittest.TestCase):
         self.fields['structured_fields'].append(dict(self.role, source='Second source'))
         markup = field_details(self.fields, {}, self.themes)
         brief = markup.split('id="conversation-brief"', 1)[1].split('</section>', 1)[0]
-        self.assertEqual(brief.count('<li>'), 1)
-        self.assertIn('Started 2020', brief)
+        self.assertNotIn('Career highlights', brief)
+        highlights = markup.split('class="fh-group brief-highlights"', 1)[1].split('</section>', 1)[0]
+        self.assertEqual(highlights.count('<li>'), 1)
+        self.assertIn('Started 2020', highlights)
         self.assertIn('href="#profile-topic-1"', brief)
-        targets = re.findall(r'popovertarget="([^"]+)"', brief)
+        targets = re.findall(r'popovertarget="([^"]+)"', highlights)
         self.assertEqual(len(targets), 2)
         for target in targets:
             self.assertEqual(markup.count('id="'+target+'"'), 1)

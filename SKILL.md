@@ -105,7 +105,7 @@ This creates a **new** workspace atomically, with the transcript and native tag/
 
 ## Conversation briefs
 
-On a person's All findings view, a reviewed `Professional detail` or `Personal update` row appears under **All professional and personal details**. These rows use the original `person`, `note`, `source` and one-based `line` columns. Set `brief_rank` to 1, 2 or 3 to select a career highlight. Set `observed_on` to the source's ISO date to make a personal update eligible for the brief. The most recent dated update appears with its date. Every detail uses the existing source inspector and visibility rules.
+On a person's All findings view, a reviewed `Professional detail` or `Personal update` row appears under **All professional and personal details**. These rows use the original `person`, `note`, `source` and one-based `line` columns. Set `brief_rank` to 1, 2 or 3 to rank a career detail. The first ranked detail supplies the visible tagline. Additional career history stays in the disclosure. A confirmed direct thread can supply the latest communication date and channel when its native messages include a timezone-qualified sent_at. Set `observed_on` to the source's ISO date to make a personal update eligible for the brief. The most recent dated update appears with its date. Every detail uses the existing source inspector and visibility rules.
 
 Use the [profile and network review prompts](skills/ideaflow-network-workflow/references/profile-workflows.md) for extracting details, selecting a brief and reviewing its sources.
 

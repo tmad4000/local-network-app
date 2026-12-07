@@ -31,6 +31,6 @@ The [skill and import guide](SKILL.md) covers Apple Messages exports, WhatsApp t
 
 The public starter is independently runnable. It includes a collapsible directory, directional asks, knowledge and Gestalt views, independent history filters, explicit tags and inline source context. Imports come from files you choose. This distribution has no hosted CRM sync or background message capture.
 
-Open **Remy Vale → All findings** to try the sourced conversation brief and its collapsed details. The [reusable workflows](skills/ideaflow-network-workflow/references/profile-workflows.md) cover profile review, identity matching, introductions, catch-ups and design checks.
+Open **Remy Vale → All findings** to see one identifying tagline, the date and channel of the latest direct message, and the conversation brief. Expand the full details for career history. The [reusable workflows](skills/ideaflow-network-workflow/references/profile-workflows.md) cover profile review, identity matching, introductions, catch-ups and design checks.
 
 Additional agent skills cover [network setup](skills/network-knowledge-setup/SKILL.md) and [evidence-backed network review](skills/ideaflow-network-workflow/SKILL.md), including the [curated prompt library](skills/ideaflow-network-workflow/references/prompt-library.md).

@@ -3,7 +3,7 @@ import csv
 import hashlib
 import json
 import re
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 from resources import shared_urls
@@ -160,9 +160,27 @@ def project(root, view):
                    evidence=line_context(s,pos) if pos else [])
         if pos:
             by_line.setdefault((s,pos),[]).append(item)
-    direct = {r["source"]:r["person"] for r in rows if r["kind"]=="Conversation" and r["note"]=="Direct conversation"}
-    for s in allowed:
+    direct_peers = {}
+    for row in rows:
+        if row["kind"] == "Conversation" and row["note"] == "Direct conversation":
+            direct_peers.setdefault(row["source"], set()).add(row["person"])
+    direct = {source: next(iter(peers)) for source, peers in direct_peers.items() if len(peers) == 1}
+    contacts = {}
+    for s in sorted(allowed):
         native = events[s]
+        peer = direct.get(s)
+        if peer:
+            for event in native.values():
+                if not event.get("sent_at"):
+                    continue
+                instant = datetime.fromisoformat(event["sent_at"].replace("Z", "+00:00"))
+                if instant.utcoffset() is None:
+                    raise ValueError("Native message timestamps need a time zone.")
+                stamp = instant.astimezone(timezone.utc).isoformat(timespec="microseconds")
+                if peer not in contacts or stamp > contacts[peer]["sent_at"]:
+                    contacts[peer] = dict(sent_at=stamp, channel=s.split("/")[0],
+                                          url="./transcripts/" + quote(s),
+                                          direction=event.get("direction") or ("in" if event["author"] == peer else ""))
         # A supplied native stream owns tag extraction for its entire conversation.
         if native:
             stream = list(native.values())
@@ -209,4 +227,4 @@ def project(root, view):
             if not item["status"] or item.get("tag_status"):
                 item["status"] = "Open Gestalt" if {"to-do","todo"} & set(item["tags"]) else "Knowledge"
                 item["tag_status"] = True
-    return dict(view=view, items=list(items.values()), sources=[dict(name=s,url="./transcripts/"+quote(s)) for s in allowed])
+    return dict(view=view, latest_contacts=contacts, items=list(items.values()), sources=[dict(name=s,url="./transcripts/"+quote(s)) for s in allowed])

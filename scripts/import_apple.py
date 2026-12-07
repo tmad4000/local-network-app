@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 import tempfile
 from contextlib import closing
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -42,7 +43,7 @@ def export(db_path, guid, person, owner, dest):
                 if k in columns:
                     conditions.append('coalesce(m.'+k+',0)=0')
             payload = "m.payload_data" if "payload_data" in columns else "null"
-            query=f"""select m.guid,m.is_from_me,m.text,{parent},{payload}
+            query=f"""select m.guid,m.is_from_me,m.text,{parent},{payload},m.date
                 from message m join chat_message_join j on j.message_id=m.rowid
                 where {' and '.join(conditions)} order by m.date,m.rowid"""
             folder=stage/'transcripts'/'Messages'
@@ -52,7 +53,7 @@ def export(db_path, guid, person, owner, dest):
             seen=set()
             with (stage/'messages.jsonl').open('w',encoding='utf-8') as meta, (stage/'transcripts'/source).open('w',encoding='utf-8') as text:
                 line=1
-                for mid,outbound,body,reply,blob in db.execute(query,(chats[0][0],)):
+                for mid,outbound,body,reply,blob,sent in db.execute(query,(chats[0][0],)):
                     if not mid or mid in seen or outbound not in (0,1) or not body or not body.strip(' \n\r\t\ufffc'):
                         skipped+=1
                         continue
@@ -62,6 +63,10 @@ def export(db_path, guid, person, owner, dest):
                     output=f'{author}: {body}\n'
                     text.write(output)
                     event=dict(source=source,id=mid,author=author,text=body,line=line,reply_to=reply)
+                    if sent and sent > 0:
+                        seconds = sent / 1e9 if sent > 10**12 else sent
+                        event["sent_at"] = (datetime(2001,1,1,tzinfo=timezone.utc) + timedelta(seconds=seconds)).isoformat()
+                        event["direction"] = "out" if outbound else "in"
                     titles=preview_titles(blob, shared_urls(body))
                     if titles:
                         event['resource_titles']=titles

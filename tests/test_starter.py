@@ -21,6 +21,8 @@ class Starter(unittest.TestCase):
 
     def test_sourced_professional_and_personal_details(self):
         records = project(self.root, "ordinary")["items"]
+        contact = project(self.root, "ordinary")["latest_contacts"]["Remy Vale"]
+        self.assertEqual((contact["channel"], contact["direction"]), ("Messages", "in"))
         details = [row for row in records if row.get("profile_person") == "Remy Vale"]
         self.assertEqual(len(details), 2)
         career = next(row for row in details if row["brief_rank"])
@@ -29,6 +31,7 @@ class Starter(unittest.TestCase):
         update = next(row for row in details if row["observed_on"])
         self.assertEqual(update["observed_on"], "2025-06-03")
         (self.root / "visibility.json").write_text(json.dumps({"people": {"Remy Vale": "confidential"}}))
+        self.assertFalse(project(self.root, "ordinary")["latest_contacts"])
         self.assertFalse(any(row.get("profile_person") == "Remy Vale" for row in project(self.root, "ordinary")["items"]))
 
     def test_catchups_and_profile_context_follow_the_projection(self):
