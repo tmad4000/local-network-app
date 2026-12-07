@@ -94,3 +94,5 @@ print('Built offline demo:',D/'index.html')
 feed = D/'Catch-ups.html'
 leads = json.loads((ROOT/'sample/catch-ups.json').read_text())
 feed.write_text(feed.read_text().replace('id="feed-data">[]','id="feed-data">'+json.dumps(leads).replace('<',r'\u003c')).replace('my-network.catch-up-feed.v1','network.review-fixture.catchups.v1'))
+from intentions.demo import install as install_intentions
+install_intentions(ROOT,data)
