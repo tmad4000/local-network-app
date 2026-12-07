@@ -31,7 +31,8 @@ def install(root,data):
     rows[0]['links']=[['requires','demo-intent-2']]
     encoded=json.dumps(dict(rows=rows,reviewed_count=len(rows),findings_scanned=len(items)),ensure_ascii=True).replace('<',r'\u003c')
     runpy.run_path(str(here/'export_data.py'))['export'](site,rows,encoded,write)
-    with release['web_release'](site,app='Network intentions',asset_dir='assets/intentions/version',version_inputs=list(here.glob('*.py'))+[here/'map.html'],channel='development') as stamp:
+    write(site/'assets/intentions/force.js',(here/'force.js').read_bytes())
+    with release['web_release'](site,app='Network intentions',asset_dir='assets/intentions/version',version_inputs=list(here.glob('*.py'))+[here/'map.html',here/'force.js'],channel='development') as stamp:
         write(site/'Intentions.html',release['stamp_web_page']((here/'map.html').read_text().replace('__MAP_DATA__',encoded),stamp,marker_url='assets/intentions/version/release.css').encode())
     page=site/'Projects.html';markup=page.read_text()
     if 'href="Intentions.html"' not in markup:
