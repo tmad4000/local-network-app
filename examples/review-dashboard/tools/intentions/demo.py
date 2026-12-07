@@ -16,6 +16,7 @@ def install(root,data):
         (1,'asked_by','Gatherings','Project idea','Organize a board-game evening','Venue being sought','board games'),
         (1,'asked_by','Gatherings','Goal','Find a venue for the board-game evening','Inferred from request','venue'),
         (2,'assigned_to','Learning','Intention','Send the pottery workshop outline','Promised','pottery'),
+        (13,'asked_by','Gatherings','Project idea','Plan a second board-game evening','Venue requested','board games'),
         (4,'offer_made_by','Gatherings','Offer','Lend folding tables for the event','Offered','equipment'),
     ]
     rows=[]
@@ -28,8 +29,16 @@ def install(root,data):
             basis='inferred' if kind=='Goal' else 'direct',state=state,tags=[tag,topic.lower()],links=[],
             date=f['source_created_at'][:10],source_ids=f['source_ids'],summary=f['body'],
             evidence='Review.html#search='+quote(f['canonical_id'],safe=''),profile_url='wiki/'+quote(pid)+'.html'))
+    conversations={c['conversation_id']:c for c in data['conversations']}
+    for row in rows:
+        fact=items[row['finding']]
+        row.update(speaker_id=row['person'],speaker_name=row['name'],scope='',owner_role='',owner_role_source='',
+                   group_chats=[{'id':cid,'name':conversations[cid]['title']} for cid in fact['conversation_ids'] if conversations[cid].get('is_group') is True])
+        if row['person']=='self' or row['kind']=='Intention':
+            row['owner_role']='Requested a venue' if row['person']=='self' else 'Assigned the workshop outline'
+            row['owner_role_source']=row['source_ids'][0]
     rows[0]['links']=[['requires','demo-intent-2']]
-    encoded=json.dumps(dict(rows=rows,reviewed_count=len(rows),findings_scanned=len(items)),ensure_ascii=True).replace('<',r'\u003c')
+    encoded=json.dumps(dict(owner_name='Demo Owner',rows=rows,reviewed_count=len(rows),findings_scanned=len(items)),ensure_ascii=True).replace('<',r'\u003c')
     runpy.run_path(str(here/'export_data.py'))['export'](site,rows,encoded,write)
     write(site/'assets/intentions/force.js',(here/'force.js').read_bytes())
     with release['web_release'](site,app='Network intentions',asset_dir='assets/intentions/version',version_inputs=list(here.glob('*.py'))+[here/'map.html',here/'force.js'],channel='development') as stamp:
