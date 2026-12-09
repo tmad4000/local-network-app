@@ -201,16 +201,24 @@ def field_details(fields, items=None, themes=()):
                '<summary>'+details_label+'</summary><div class="fh-body">'+mode+highlights+body+'</div></details>')
     if brief_rows:
         theme_link = ''
+        theme_summary = ''
         for index, theme in enumerate(themes, 1):
             title = theme.get('title') or theme.get('heading')
-            if title and theme.get('source_ids'):
-                theme_link = ('<p class="brief-theme">Conversation topic · <a href="#profile-topic-'
-                              +str(index)+'">'+escape(title)+'</a></p>')
+            if not title or not theme.get('source_ids'):
+                continue
+            topic = '<p class="brief-theme"><a href="#profile-topic-'+str(index)+'">'+escape(title)+'</a> · Supporting sources</p>'
+            if not theme_link:
+                theme_link = topic
+            body_text = (theme.get('body') or '').strip()
+            if body_text:
+                from textwrap import shorten
+                theme_summary = '<p class="brief-summary">'+escape(shorten(body_text, width=420, placeholder='…'))+'</p>'
+                theme_link = topic
                 break
         personal = ('<div class="brief-personal"'+('' if brief_birthdays else ' hidden')+'>'
                     '<h3>Personal</h3><div data-brief-family></div></div>')
         brief = ('<section id="conversation-brief" aria-labelledby="brief-title"><h2 id="brief-title">Conversation brief</h2>'
-                 '<div class="brief-columns">'+personal+'</div>'
+                 +theme_summary+'<div class="brief-columns">'+personal+'</div>'
                  +('<dl class="brief-context">'+''.join(brief_birthdays + brief_context)+'</dl>' if brief_birthdays or brief_context else '')
                  +theme_link+'</section>')
         style += Path(__file__).with_name('conversation-brief.css').read_text()

@@ -29,6 +29,15 @@ class ConversationBriefTests(unittest.TestCase):
         self.assertIn('<summary>All professional and personal details</summary>', markup)
         self.assertNotIn('<details open id="profile-facts"', markup)
 
+    def test_reviewed_theme_prose_is_visible_in_the_brief(self):
+        themes = [dict(title='Unreviewed', body='Unverified text', source_ids=[]),
+                  dict(title='Topic label', source_ids=['example:1']),
+                  dict(title='Shared study', body='They discussed A & B in the pilot.', source_ids=['example:2'])]
+        brief = field_details(self.fields, {}, themes).split('id="conversation-brief"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('<p class="brief-summary">They discussed A &amp; B in the pilot.</p>', brief)
+        self.assertIn('href="#profile-topic-3"', brief)
+        self.assertNotIn('Unverified text', brief)
+
     def test_unselected_or_stale_role_does_not_generate_a_brief(self):
         for selection in ([], [['Example Institute', 'Director']]):
             self.fields['conversation_brief_roles'] = selection
