@@ -97,35 +97,308 @@ main .request-views button[aria-pressed="true"] {
 }
 </style></head><body>
 <header><a href="index.html">Project index</a><h1>Lists and networks</h1><p>Browse fictional rosters, their memberships, and the networks they describe.</p><nav class="browse-nav" aria-label="Browse network"><a href="Review.html">Findings</a><a href="People.html">People</a><a href="Lists.html" aria-current="page">Lists and networks</a><a href="Goals.html">Goals</a><a href="Projects.html">Projects &amp; ideas</a><a href="Integration.html">Integration</a></nav></header>
-<main id="main"><p class="scope-note muted">Each row is a fictional list. A person can appear in several rosters.</p>
-<div class="browse-controls"><label>Search lists and networks<input id="q" type="search" placeholder="Dataset or network" autocomplete="off"></label><label>Network<select id="network"><option value="">All network labels</option></select></label><label>Sort<select id="sort"><option value="name">Dataset A–Z</option><option value="rows">Most rows</option></select></label><button type="button" id="clear">Reset catalog</button></div>
-<p id="count" class="muted" aria-live="polite"></p><div class="table-scroll"><table><caption>Extracted datasets · member-level privacy and identity review remains separate.</caption><thead><tr><th scope="col">Dataset</th><th scope="col">Saved rows</th><th scope="col">Network labels</th><th scope="col">Available view</th></tr></thead><tbody id="list-rows"></tbody></table></div><p id="empty" class="empty" hidden>No datasets match these filters.</p>
+<main id="main"><style>.folder-tree {background:var(--ui-surface,Canvas);color:var(--ui-text,CanvasText);border:1px solid var(--ui-border,#aab3be);border-radius:.55rem;padding:.4rem .8rem;margin:.5rem 0 1rem}
+.folder-tree[hidden],.folder-tree:empty,[data-catalog-flat][hidden]{display:none!important}
+.folder-tree details {padding:.13rem 0;border:0;background:transparent;margin:0}
+.folder-tree summary,.folder-editor summary,.folder-exports summary{cursor:pointer;width:fit-content}
+.folder-tree summary {font-weight:550;padding:.25rem .2rem;line-height:1.4}
+.folder-tree summary small {display:inline;color:var(--ui-secondary,GrayText);font-weight:400;font-variant-numeric:tabular-nums;margin-inline-start:.5rem}
+.folder-contents {margin-inline-start:.5rem;padding-inline-start:.8rem;border-inline-start:1px solid var(--ui-border,#aab3be)}
+.folder-tree ul {margin:.1rem 0 .4rem;padding:0;list-style:none}
+.folder-tree li {display:flex;gap:.3rem 1rem;align-items:baseline;justify-content:space-between;flex-wrap:wrap;padding:.3rem .25rem}
+.folder-tree li small,.folder-editor small,.folder-exports {color:var(--ui-secondary,GrayText)}
+.folder-editor {margin:.5rem 0 1rem}.folder-editor label,.folder-editor small {display:block;margin:.4rem 0}
+.folder-editor input{display:block;width:min(100%,36rem)}.folder-editor button{margin:.2rem .4rem .2rem 0}
+.folder-exports{font-size:.86rem;margin:.5rem 0}.folder-exports a{margin-inline-end:.6rem}
+
+.folder-tree li.parent-collection {display:block}.folder-editor select,#collection-folder {max-width:min(100%,22rem)}
+
+.browse-controls label:has(#collection-folder){grid-template-columns:minmax(0,1fr);max-width:100%}#collection-folder{min-width:0;width:100%}.folder-editor select{width:min(100%,36rem);min-width:0}
+.folder-tree li a,.folder-tree summary{overflow-wrap:anywhere}
+</style><script>/* Folders organize collection records only. Roster membership remains source-owned. */
+window.CollectionFolders = (() => {
+  const element = (tag, text) => {
+    const item = document.createElement(tag);
+    if (text !== undefined) item.textContent = text;
+    return item;
+  };
+  const clean = value => String(value || '').split('/').map(s => s.trim()).filter(Boolean);
+  const encode = path => JSON.stringify(path);
+  const prefix = (path, parent) => parent.every((part, i) => path[i] === part);
+  const ordered = (a, b) => a.localeCompare(b, undefined, {numeric: true});
+  function attach({records, storageKey, initialPath, href, caption, onChange}) {
+    const collapsed=new Set(), paths = new Map(), parents=new Map(), byId=new Map(records.map(r=>[r.id,r])), expanded = new Set();
+    const kind=r=>r.type==='network'||r.kind==='network'?'network':'list';
+    let storageAvailable = true;
+    try {
+      const raw = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      for (const pair of raw) {
+        if (Array.isArray(pair) && typeof pair[0] === 'string' && Array.isArray(pair[1]) && pair[1].every(s => typeof s === 'string')) paths.set(pair[0], pair[1]);
+      }
+      const saved=JSON.parse(localStorage.getItem(storageKey+'.parents')||'[]');
+      for(const [id,parent] of saved){
+        if(!validParent(id,parent))continue;
+        parents.set(id,parent);
+      }
+    } catch {storageAvailable = false;}
+    function ancestors(id){
+      const found=[], seen=new Set([id]);
+      for(let parent=parents.get(id);byId.has(parent)&&!seen.has(parent);parent=parents.get(parent)){
+        found.unshift(byId.get(parent));seen.add(parent);
+      }
+      return found;
+    }
+    function validParent(id,parent){
+      return id!==parent && byId.has(id) && byId.has(parent) && kind(byId.get(id))===kind(byId.get(parent)) && !ancestors(parent).some(a=>a.id===id);
+    }
+    const pathOf = r => {const root=ancestors(r.id)[0]||r; return paths.get(root.id)||initialPath(root);};
+    const folder = document.getElementById('collection-folder'), view = document.getElementById('collection-view'), pane = document.getElementById('folder-tree');
+    const locationKey = path => path.join(' / ');
+    const choices = () => {
+      const options = new Map();
+      for (const r of records) {
+        const path = pathOf(r);
+        path.forEach((_, i) => {const prefix = path.slice(0,i+1); options.set(encode(prefix), locationKey(prefix));});
+      }
+      return [...options].sort((a,b) => ordered(a[1],b[1]));
+    };
+    function fillSelect() {
+      const old = folder.value; folder.replaceChildren(new Option('All folders', ''));
+      for (const [value, label] of choices()) folder.add(new Option(label, value));
+      folder.value = old; if (folder.selectedIndex < 0) folder.value = '';
+    }
+    fillSelect();
+    function restore(state) {
+      view.value = state.view === 'folders' ? 'folders' : 'table';
+      folder.value = state.folder || '';
+      if (folder.selectedIndex < 0) folder.value = '';
+    }
+    for (const control of [folder, view]) control.addEventListener('change', () => onChange({folder:folder.value,view:view.value}));
+    function within(r) {return !folder.value || prefix(pathOf(r), JSON.parse(folder.value));}
+    function render(rows, searching) {
+      pane.replaceChildren(); pane.hidden = view.value !== 'folders'; if (pane.hidden || !rows.length) return;
+      const root = {children:new Map(), items:[], path:[], count:0};
+      const visibleIds=new Set(rows.map(r=>r.id)), children=new Map(), top=new Map();
+      for(const r of rows){
+        const chain=[...ancestors(r.id),r];top.set(chain[0].id,chain[0]);
+        for(let i=1;i<chain.length;i++){
+          if(!children.has(chain[i-1].id))children.set(chain[i-1].id,new Map());
+          children.get(chain[i-1].id).set(chain[i].id,chain[i]);
+        }
+        let node=root;
+        for(const name of pathOf(r)){
+          if(!node.children.has(name))node.children.set(name,{children:new Map(),items:[],path:[...node.path,name],count:0});
+          node=node.children.get(name);node.count++;
+        }
+      }
+      for(const r of top.values()){
+        let node=root;for(const name of pathOf(r))node=node.children.get(name);node.items.push(r);
+      }
+      function recordRow(r){
+        const row=element('li'), a=element('a',r.name);a.href=href(r);
+        const info=element('small',visibleIds.has(r.id)?caption(r):'Parent collection');
+        const kids=children.get(r.id);
+        if(!kids){row.append(a,info);return row;}
+        row.className='parent-collection';
+        const detail=element('details'),summary=element('summary'),num=element('small',kids.size+' nested');
+        summary.append(a,num);detail.append(summary);row.append(detail);
+        const body=element('div');body.className='folder-contents';detail.append(body);
+        body.append(info);
+        const list=element('ul');body.append(list);
+        for(const child of kids.values())list.append(recordRow(child));
+        detail.open=Boolean(searching||folder.value)||expanded.has('record:'+r.id);
+        detail.addEventListener('toggle',()=>{if(!searching&&!folder.value){if(detail.open)expanded.add('record:'+r.id);else expanded.delete('record:'+r.id);}});
+        return row;
+      }
+      function populate(host, node) {
+        for (const [name, child] of [...node.children].sort(([a],[b])=>ordered(a,b))) {
+          const detail=element('details'), summary=element('summary'), count=element('small',child.count.toLocaleString());
+          count.setAttribute('aria-label',child.count+' collections');
+          summary.append(document.createTextNode(name+' '),count); detail.append(summary); host.append(detail);
+          const body=element('div'); body.className='folder-contents'; detail.append(body);
+          let loaded=false;
+          const fill=()=>{if(!loaded){loaded=true;populate(body,child);}};
+          const key=encode(child.path), auto=Boolean(searching || folder.value);
+          detail.open=auto || expanded.has(key) || (node===root && node.children.size===1 && !collapsed.has(key));
+          if(detail.open)fill();
+          detail.addEventListener('toggle',()=>{if(detail.open)fill();if(!auto){if(detail.open){expanded.add(key);collapsed.delete(key);}else{expanded.delete(key);collapsed.add(key);}}});
+        }
+        if (node.items.length) {
+          const list=element('ul');
+          for(const r of node.items)list.append(recordRow(r));
+          host.append(list);
+        }
+      }
+      populate(pane,root);
+    }
+    function editor(r) {
+      const wrap=element('details'),summary=element('summary',kind(r)==='network'?'Organize network':'Organize list'),label=element('label','Folder path'),input=element('input'),hint=element('small'),save=element('button','Save folder'),reset=element('button','Use suggested folder'),msg=element('span');
+      wrap.className='folder-editor';
+      input.type='text';input.maxLength=240;input.value=locationKey(pathOf(r));input.autocomplete='off';label.append(input);save.type=reset.type='button';
+      hint.textContent='Separate levels with /. Suggested folder: '+locationKey(initialPath(r))+'. Changes are saved in this browser.';
+      msg.setAttribute('role','status');
+      const parentLabel=element('label',kind(r)==='network'?'Parent network':'Parent list'),parent=element('select'),parentSave=element('button','Save parent');
+      parent.append(new Option('None — top level',''));parentSave.type='button';
+      for(const candidate of records.filter(c=>validParent(r.id,c.id)).sort((a,b)=>ordered(a.name,b.name)))parent.add(new Option(candidate.name,candidate.id));
+      parent.value=parents.get(r.id)||'';parentLabel.append(parent);
+      const family=element('p'),note=element('small','Each collection keeps its own members and downloads. Nested collections follow their parent’s folder.');
+      const refreshFamily=()=>{
+        family.replaceChildren();const ancestor=byId.get(parents.get(r.id));
+        const add=(label,x)=>{const a=element('a',x.name);a.href=href(x);family.append(document.createTextNode(label),a);};
+        if(ancestor)add('Parent: ',ancestor);
+        const kids=records.filter(c=>parents.get(c.id)===r.id);kids.forEach((x,i)=>add(i?', ':(ancestor?' · ':'')+'Nested: ',x));
+        family.hidden=!ancestor&&!kids.length;input.disabled=save.disabled=reset.disabled=Boolean(ancestor);input.value=locationKey(pathOf(r));
+      };
+      refreshFamily();
+      parentSave.addEventListener('click',()=>{
+        const id=parent.value;if(id&&!validParent(r.id,id)){msg.textContent='A collection cannot be nested under itself or its descendants.';return;}
+        const next=new Map(parents);if(id)next.set(r.id,id);else next.delete(r.id);
+        try{localStorage.setItem(storageKey+'.parents',JSON.stringify([...next]));}catch{msg.textContent='Browser storage is unavailable. Your change was not saved.';return;}
+        if(id)parents.set(r.id,id);else parents.delete(r.id);fillSelect();refreshFamily();onChange({folder:folder.value,view:view.value},true);msg.textContent=id?'Parent saved.':'Moved to the top level.';
+      });
+      const update=(clear)=>{
+        const parts=clean(input.value);
+        if(!clear && (!parts.length || parts.length>12 || parts.some(s=>s.length>80))){msg.textContent='Enter 1–12 folder names, up to 80 characters each.';return;}
+        const next=new Map(paths); if(clear)next.delete(r.id);else next.set(r.id,parts);
+        try {
+          localStorage.setItem(storageKey,JSON.stringify([...next])); storageAvailable=true;
+        }catch{msg.textContent='Browser storage is unavailable. Your folder was not saved.';return;}
+        if(clear)paths.delete(r.id);else paths.set(r.id,parts);
+        input.value=locationKey(pathOf(r));fillSelect();onChange({folder:folder.value,view:view.value},true);msg.textContent=clear?'Suggested folder restored.':'Folder saved.';
+      };
+      save.addEventListener('click',()=>update(false));reset.addEventListener('click',()=>update(true));
+      input.addEventListener('keydown',e=>{if(e.key==='Enter' && !e.isComposing){e.preventDefault();update(false);}});
+      wrap.append(summary,family,parentLabel,parentSave,note,label,hint,save,reset,msg);
+      if(!storageAvailable)msg.textContent='Browser storage may be unavailable.';
+      return wrap;
+    }
+    const exports=document.getElementById('folder-exports'); const urls=[];
+    function updateExports(){
+      if(!exports)return;
+      while(urls.length)URL.revokeObjectURL(urls.pop());
+      const rows=records.map(r=>({id:r.id,name:r.name,folder_path:pathOf(r),custom_folder_path:paths.get(r.id)||null,parent_id:parents.get(r.id)||null,custom:paths.has(r.id)}));
+      const csv=s=>'"'+String(s).replaceAll('"','""')+'"';
+      const content={json:JSON.stringify(rows,null,2),csv:'id,name,folder_path,parent_id,custom\r\n'+rows.map(r=>[r.id,r.name,locationKey(r.folder_path),r.parent_id||'',r.custom].map(csv).join(',')).join('\r\n')};
+      for (const a of exports.querySelectorAll('[download]')){const ext=a.dataset.format,url=URL.createObjectURL(new Blob([content[ext]],{type:ext==='csv'?'text/csv;charset=utf-8':'application/json'}));a.href=url;urls.push(url);}
+    }
+    // Restore only organization for recognized records. Rosters stay source-owned.
+    if(exports){
+      const restoreFiles=element('details'),summary=element('summary','Restore organization from JSON');
+      const help=element('p','Choose a previously downloaded index. Applying it updates these lists or networks on this browser. Members are unchanged.');
+      const input=element('input'),apply=element('button','Apply organization'),status=element('span');
+      input.type='file';input.accept='.json,application/json';input.setAttribute('aria-label','Organization JSON file');
+      apply.type='button';apply.disabled=true;status.setAttribute('role','status');
+      restoreFiles.append(summary,help,input,apply,status);exports.append(restoreFiles);
+      let pending=null;
+      const validate=rows=>{
+        if(!Array.isArray(rows)||!rows.length||rows.length>byId.size)throw Error('Use a JSON index downloaded from this collection view.');
+        const nextPaths=new Map(paths),nextParents=new Map(parents),seen=new Set();
+        for(const row of rows){
+          if(!row||!byId.has(row.id)||seen.has(row.id))throw Error('The index contains an unknown or duplicate collection. Open the matching view and try again.');
+          seen.add(row.id);
+          if(typeof row.custom!=='boolean'||!Object.hasOwn(row,'parent_id'))throw Error('The index is missing its organization fields.');
+          if(row.custom){
+            const path=row.custom_folder_path??row.folder_path;
+            if(!Array.isArray(path)||path.length<1||path.length>12||!path.every(s=>typeof s==='string'&&s.trim()===s&&s&&s.length<=80&&!s.includes('/')))throw Error('The index contains an invalid folder path.');
+            nextPaths.set(row.id,path);
+          }else nextPaths.delete(row.id);
+          const p=row.parent_id;
+          if(p===null)nextParents.delete(row.id);
+          else if(!byId.has(p)||kind(byId.get(p))!==kind(byId.get(row.id)))throw Error('A parent is missing or has the wrong collection type.');
+          else nextParents.set(row.id,p);
+        }
+        const checked=new Set();
+        for(const key of seen){
+          let k=key;const chain=new Set();
+          while(nextParents.has(k)&&!checked.has(k)){
+            if(chain.has(k))throw Error('The index would create a cycle. No changes were applied.');
+            chain.add(k);k=nextParents.get(k);
+          }
+          for(const id of chain)checked.add(id);
+        }
+        return {nextPaths,nextParents};
+      };
+      input.addEventListener('change',async()=>{
+        const file=input.files[0];pending=null;apply.disabled=true;status.textContent='';
+        if(!file)return;
+        try{
+          if(file.size>4000000)throw Error('Choose an index smaller than 4 MB.');
+          const rows=JSON.parse(await file.text());if(input.files[0]!==file)return;
+          validate(rows);pending=rows;apply.disabled=false;
+          status.textContent='Ready to apply organization for '+rows.length+' collections.';
+        }catch(e){status.textContent=e instanceof SyntaxError?'This file does not contain valid JSON.':e.message;}
+      });
+      apply.addEventListener('click',()=>{
+        if(!pending)return;
+        try{
+          const {nextPaths,nextParents}=validate(pending),prior=localStorage.getItem(storageKey);
+          localStorage.setItem(storageKey,JSON.stringify([...nextPaths]));
+          try{localStorage.setItem(storageKey+'.parents',JSON.stringify([...nextParents]));}
+          catch(e){if(prior===null)localStorage.removeItem(storageKey);else localStorage.setItem(storageKey,prior);throw e;}
+          paths.clear();parents.clear();for(const [k,v] of nextPaths)paths.set(k,v);for(const [k,v] of nextParents)parents.set(k,v);
+          fillSelect();onChange({folder:folder.value,view:view.value});
+          // Refresh an open roster editor as well, without navigating or changing its filters.
+          window.dispatchEvent(new Event('hashchange'));
+          updateExports();status.textContent='Organization restored for '+pending.length+' collections.';pending=null;apply.disabled=true;input.value='';
+        }catch(e){status.textContent='Could not restore organization. '+e.message;}
+      });
+    }
+    exports?.addEventListener('toggle',()=>{if(exports.open)updateExports();});
+    exports?.addEventListener('focusin',updateExports);
+    function lineage(r){
+      const parent=byId.get(parents.get(r.id));const kids=records.filter(c=>parents.get(c.id)===r.id);
+      if(!parent&&!kids.length)return null;
+      const note=element('small');if(parent){const a=element('a',parent.name);a.href=href(parent);note.append(document.createTextNode(kind(r)==='network'?'Subnetwork of ':'Sublist of '),a);}
+      if(kids.length)note.append(document.createTextNode((parent?' · ':'')+kids.length+(kind(r)==='network'?' subnetwork':' sublist')+(kids.length===1?'':'s')));
+      return note;
+    }
+    return {restore,render,editor,within,lineage,pathText:r=>locationKey([...pathOf(r),...ancestors(r.id).map(a=>a.name)]),updateExports};
+  }
+  return {attach};
+})();
+</script><p class="scope-note muted">Each row is a fictional list. A person can appear in several rosters.</p>
+<div class="browse-controls"><label>Search lists and networks<input id="q" type="search" placeholder="Dataset or network" autocomplete="off"></label><label>Network<select id="network"><option value="">All network labels</option></select></label><label>Sort<select id="sort"><option value="name">Dataset A–Z</option><option value="rows">Most rows</option></select></label><label>View<select id="collection-view"><option value="table">Table</option><option value="folders">Hierarchy</option></select></label><label>Folder<select id="collection-folder"><option value="">All folders</option></select></label><button type="button" id="clear">Reset catalog</button></div>
+<p id="count" class="muted" aria-live="polite"></p><p class="muted">Open a collection to organize it under a parent or move it to a folder. Use Hierarchy to browse nested collections.</p>
+<div id="folder-tree" class="folder-tree" aria-label="Collection folders" hidden></div><details id="folder-exports" class="folder-exports"><summary>Download or restore organization</summary><p>Includes every collection on this page and its folder. <a download="collection-folders.csv" data-format="csv">CSV</a><a download="collection-folders.json" data-format="json">JSON</a></p></details><div class="table-scroll" data-catalog-flat><table><caption>Extracted datasets · member-level privacy and identity review remains separate.</caption><thead><tr><th scope="col">Dataset</th><th scope="col">Saved rows</th><th scope="col">Network labels</th><th scope="col">Available view</th></tr></thead><tbody id="list-rows"></tbody></table></div><p id="empty" class="empty" hidden>No datasets match these filters.</p>
 <section id="list-detail" class="person-detail" hidden></section>
 
-<h2 class="section-heading">Network labels</h2><div class="table-scroll"><table><caption>Network-to-source observations from the saved Atlas. A person may occur more than once.</caption><thead><tr><th scope="col">Network</th><th scope="col">Datasets</th><th scope="col">Indexed observations</th></tr></thead><tbody id="networks"></tbody></table></div>
+<h2 id="network-heading" class="section-heading">Network labels</h2><div class="table-scroll"><table><caption>Network-to-source observations from the saved Atlas. A person may occur more than once.</caption><thead><tr><th scope="col">Network</th><th scope="col">Datasets</th><th scope="col">Indexed observations</th></tr></thead><tbody id="networks"></tbody></table></div>
 </main><footer>Fictional demonstration · <a href="design.html">Data boundaries</a></footer><script id="browse-data" type="application/json">{"datasets": [{"id": "workshop", "name": "Imaginary workshop hosts", "category": "Event roster", "networks": ["Demo Arts Circle"], "members": [{"person_id": "demo-person-1", "name": "Alex Example"}, {"person_id": "demo-person-3", "name": "Casey Sample"}], "rows": 2, "viewer": "Lists.html#list=workshop"}, {"id": "garden", "name": "Imaginary garden volunteers", "category": "Volunteer roster", "networks": ["Demo Garden Guild"], "members": [{"person_id": "demo-person-2", "name": "Jordan Demo"}, {"person_id": "demo-person-3", "name": "Casey Sample"}, {"person_id": "demo-person-5", "name": "Riley Placeholder"}], "rows": 3, "viewer": "Lists.html#list=garden"}, {"id": "festival", "name": "Imaginary festival planners", "category": "Planning roster", "networks": ["Demo Arts Circle", "Demo Garden Guild"], "members": [{"person_id": "demo-person-1", "name": "Alex Example"}, {"person_id": "demo-person-4", "name": "Morgan Fiction"}, {"person_id": "demo-person-6", "name": "Taylor Test"}], "rows": 3, "viewer": "Lists.html#list=festival"}], "networks": [{"name": "Demo Arts Circle", "datasets": 2, "observations": 5}, {"name": "Demo Garden Guild", "datasets": 2, "observations": 6}]}</script><script>'use strict';
 const $=id=>document.getElementById(id);
 const data=JSON.parse($('browse-data').textContent);
-const state={q:'',sort:'name',network:''};
+const state={view:'table',folder:'',q:'',sort:'name',network:''};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function el(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;}
 function link(text,href){const a=el('a',text);a.href=href;return a;}
+const networkRecords=data.networks.map(n=>({...n,id:'network:'+n.name,type:'network'}));
+const organizer=window.CollectionFolders?.attach({
+ records:[...data.datasets,...networkRecords],storageKey:'my-network.demo.collection-folders.v1.'+location.pathname,
+ initialPath:r=>r.type==='network'?['Networks']:['Lists',r.category||'Other lists'],
+ href:r=>'#'+new URLSearchParams({...state,...(r.type==='network'?{network:r.name,list:''}:{list:r.id})}),
+ caption:r=>r.type==='network'?r.datasets+' datasets':r.rows+' listed',
+ onChange(next,edited){Object.assign(state,next);const p=new URLSearchParams(location.hash.slice(1));for(const [k,v] of Object.entries(state))p.set(k,v);try{history.replaceState(history.state,'','#'+p);}catch{}render(!edited);}
+});
 function route(){const p=new URLSearchParams(state);return '#'+p;}
-function restore(){const p=new URLSearchParams(location.hash.slice(1));state.q=(p.get('q')||'').slice(0,1000);state.sort=['name','rows'].includes(p.get('sort'))?p.get('sort'):'name';state.network=data.networks.some(n=>n.name===p.get('network'))?p.get('network'):'';for(const key of ['q','sort','network'])$(key).value=state[key];}
-function shownLists(){const terms=norm(state.q).trim().split(/\s+/).filter(Boolean);return data.datasets.filter(d=>(!state.network||d.networks.includes(state.network))&&terms.every(t=>norm([d.name,d.category,...d.networks].join(' ')).includes(t))).sort((a,b)=>state.sort==='rows'?b.rows-a.rows||a.name.localeCompare(b.name):a.name.localeCompare(b.name));}
-function render(){
+function restore(){const p=new URLSearchParams(location.hash.slice(1));state.view=p.get('view')==='folders'?'folders':'table';state.folder=p.get('folder')||'';organizer?.restore(state);state.q=(p.get('q')||'').slice(0,1000);state.sort=['name','rows'].includes(p.get('sort'))?p.get('sort'):'name';state.network=data.networks.some(n=>n.name===p.get('network'))?p.get('network'):'';for(const key of ['q','sort','network'])$(key).value=state[key];}
+function shownLists(){const terms=norm(state.q).trim().split(/\s+/).filter(Boolean);return data.datasets.filter(d=>(!organizer||organizer.within(d))&&(!state.network||d.networks.includes(state.network))&&terms.every(t=>norm([d.name,d.category,organizer?.pathText(d)||'',...d.networks].join(' ')).includes(t))).sort((a,b)=>state.sort==='rows'?b.rows-a.rows||a.name.localeCompare(b.name):a.name.localeCompare(b.name));}
+function render(rebuildDetail=true){
  const rows=shownLists(),body=$('list-rows');body.replaceChildren();
- for(const d of rows){const row=el('tr'),title=el('td',d.name);title.append(el('small',d.category));const scope=el('td');
+ for(const d of rows){const row=el('tr'),title=el('td',d.name);title.append(el('small',d.category));const lineage=organizer?.lineage(d);if(lineage)title.append(lineage);const scope=el('td');
    if(d.networks.length){for(const [i,name] of d.networks.entries()){if(i)scope.append(document.createTextNode(' · '));scope.append(link(name,'Lists.html#network='+encodeURIComponent(name)));}}else scope.textContent='No network label in this index';
    const view=el('td');if(d.viewer)view.append(link('Browse collection',d.viewer));else view.textContent='Catalog only';
    row.append(title,el('td',d.rows.toLocaleString(),'num'),scope,view);body.append(row);
  }
  $('count').textContent=rows.length.toLocaleString()+' of '+data.datasets.length.toLocaleString()+' extracted datasets';$('empty').hidden=Boolean(rows.length);
  const networks=$('networks');networks.replaceChildren();
- for(const network of data.networks.filter(n=>(!state.network||n.name===state.network)&&(!state.q||norm(n.name).includes(norm(state.q))||rows.some(d=>d.networks.includes(n.name))))){const row=el('tr'),name=el('td');name.append(link(network.name,'Lists.html#network='+encodeURIComponent(network.name)));row.append(name,el('td',network.datasets.toLocaleString(),'num'),el('td',network.observations.toLocaleString(),'num'));networks.append(row);}
+ const nrows=networkRecords.filter(n=>(!organizer||organizer.within(n))&&(!state.network||n.name===state.network)&&(!state.q||norm(n.name+' '+(organizer?.pathText(n)||'')).includes(norm(state.q))||rows.some(d=>d.networks.includes(n.name))));
+ if(organizer){const nested=state.view==='folders';$('list-rows').closest('[data-catalog-flat]').hidden=nested;$('networks').closest('.table-scroll').hidden=nested;$('network-heading').hidden=nested;organizer.render([...rows,...nrows],state.q.trim());$('empty').hidden=Boolean(rows.length||nrows.length);$('count').textContent=rows.length+' lists · '+nrows.length+' networks';}
+ for(const network of nrows){const row=el('tr'),name=el('td');name.append(link(network.name,'Lists.html#network='+encodeURIComponent(network.name)));const lineage=organizer?.lineage(network);if(lineage)name.append(lineage);row.append(name,el('td',network.datasets.toLocaleString(),'num'),el('td',network.observations.toLocaleString(),'num'));networks.append(row);}
+ if(!rebuildDetail)return;
  const chosen=new URLSearchParams(location.hash.slice(1)).get('list');
  const dataset=data.datasets.find(d=>d.id===chosen);
- const detail=$('list-detail');detail.replaceChildren();detail.hidden=!dataset;
+ const detail=$('list-detail');detail.replaceChildren();const network=!dataset&&networkRecords.find(n=>n.name===state.network);
+ detail.hidden=!dataset&&!network;
+ if(network){detail.append(el('h2',network.name),el('p',network.datasets+' linked datasets.'));if(organizer)detail.append(organizer.editor(network));}
  if(dataset){
    detail.append(el('h2',dataset.name),el('p','Fictional members in this roster.'));
    const downloads=el('p','Download this roster ');
@@ -136,7 +409,7 @@ function render(){
      if(ext==='json')downloads.append(document.createTextNode(' · '));
      downloads.append(a);
    }
-   detail.append(downloads);
+   detail.append(downloads);if(organizer)detail.append(organizer.editor(dataset));
    const members=el('ul');
    for(const person of dataset.members){
      const item=el('li');item.append(link(person.name,'People.html#person='+encodeURIComponent(person.person_id)),el('small','Exact source identity'));members.append(item);
@@ -147,7 +420,7 @@ function render(){
 }
 for(const n of data.networks){const option=el('option',n.name);option.value=n.name;$('network').append(option);}
 for(const key of ['q','sort','network'])$(key).addEventListener(key==='q'?'input':'change',()=>{state[key]=$(key).value;try{history.replaceState(history.state,'',route());}catch{}render();});
-$('clear').addEventListener('click',()=>{state.q='';state.sort='name';state.network='';for(const k of ['q','sort','network'])$(k).value=state[k];try{history.replaceState(history.state,'',route());}catch{}render();$('q').focus();});
+$('clear').addEventListener('click',()=>{state.folder='';organizer?.restore(state);state.q='';state.sort='name';state.network='';for(const k of ['q','sort','network'])$(k).value=state[k];try{history.replaceState(history.state,'',route());}catch{}render();$('q').focus();});
 window.addEventListener('hashchange',()=>{restore();render();});restore();render();
 </script><!-- app-update:start --><script>(function installAppUpdates(release) {
   if (window.AppUpdates) return;
@@ -388,4 +661,4 @@ window.addEventListener('hashchange',()=>{restore();render();});restore();render
     check();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
-})({"id": "6c4c37399d8d145b58429a2ba43607fdf2a204c5a1e4386b538b0529ec374d92", "builtAt": "2026-12-07T03:54:09.549Z", "app": "My Network", "channel": "development", "marker": "assets/my-network-version/release.css"});</script><!-- app-update:end --></body></html>
+})({"id": "2e03db51fbc9430ed958050d9283c6537f00e3ae4a219cb3be414d1086782fbc", "builtAt": "2026-12-09T18:55:02.438Z", "app": "My Network", "channel": "development", "marker": "assets/my-network-version/release.css"});</script><!-- app-update:end --></body></html>

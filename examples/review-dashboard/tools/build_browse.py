@@ -75,7 +75,7 @@ def build_browse(root, data):
                  'observations': sum(d['rows'] for d in datasets if name in d['networks'])}
                 for name in sorted({n for d in datasets for n in d['networks']})]
     write_page('Lists and networks', 'Browse fictional rosters, their memberships, and the networks they describe.',
-               (assets / 'lists.html').read_text(), {'datasets': datasets, 'networks': networks}, 'lists.js')
+               '<style>'+(assets / 'collection-folders.css').read_text()+'</style><script>'+(assets / 'collection-folders.js').read_text()+'</script>'+(assets / 'lists.html').read_text(), {'datasets': datasets, 'networks': networks}, 'lists.js')
 
     definitions = [
         ('introductions', 'Follow up on introductions', 'connection', 'Review an offered introduction and check its recorded stage.', 'introductions'),
