@@ -11,6 +11,10 @@ const organizer=window.CollectionFolders?.attach({
  initialPath:r=>r.type==='network'?['Networks']:['Lists',r.category||'Other lists'],
  href:r=>'#'+new URLSearchParams({...state,...(r.type==='network'?{network:r.name,list:''}:{list:r.id})}),
  caption:r=>r.type==='network'?r.datasets+' datasets':r.rows+' listed',
+ async preview(r,limit){
+   if(r.type==='network'){const matches=data.datasets.filter(d=>d.networks.includes(r.name));return {rows:matches.slice(0,limit).map(d=>({name:d.name,detail:d.rows+' listed'})),total:matches.length,unit:'linked datasets',empty:'No linked datasets are available.'};}
+   return {rows:r.members.slice(0,limit).map(m=>({name:m.name,detail:'Exact source identity'})),total:r.members.length};
+ },
  onChange(next,edited){Object.assign(state,next);const p=new URLSearchParams(location.hash.slice(1));for(const [k,v] of Object.entries(state))p.set(k,v);try{history.replaceState(history.state,'','#'+p);}catch{}render(!edited);}
 });
 function route(){const p=new URLSearchParams(state);return '#'+p;}
@@ -33,7 +37,7 @@ function render(rebuildDetail=true){
  const dataset=data.datasets.find(d=>d.id===chosen);
  const detail=$('list-detail');detail.replaceChildren();const network=!dataset&&networkRecords.find(n=>n.name===state.network);
  detail.hidden=!dataset&&!network;
- if(network){detail.append(el('h2',network.name),el('p',network.datasets+' linked datasets.'));if(organizer)detail.append(organizer.editor(network));}
+ if(network){detail.append(el('h2',network.name),el('p',network.datasets+' linked datasets.'));if(organizer)detail.append(organizer.editor(network),organizer.references(network));}
  if(dataset){
    detail.append(el('h2',dataset.name),el('p','Fictional members in this roster.'));
    const downloads=el('p','Download this roster ');
@@ -44,7 +48,7 @@ function render(rebuildDetail=true){
      if(ext==='json')downloads.append(document.createTextNode(' · '));
      downloads.append(a);
    }
-   detail.append(downloads);if(organizer)detail.append(organizer.editor(dataset));
+   detail.append(downloads);if(organizer)detail.append(organizer.editor(dataset),organizer.references(dataset));
    const members=el('ul');
    for(const person of dataset.members){
      const item=el('li');item.append(link(person.name,'People.html#person='+encodeURIComponent(person.person_id)),el('small','Exact source identity'));members.append(item);

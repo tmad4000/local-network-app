@@ -9,10 +9,25 @@ window.CollectionFolders = (() => {
   const encode = path => JSON.stringify(path);
   const prefix = (path, parent) => parent.every((part, i) => path[i] === part);
   const ordered = (a, b) => a.localeCompare(b, undefined, {numeric: true});
-  function attach({records, storageKey, initialPath, href, caption, onChange}) {
+  function attach({records, storageKey, initialPath, href, caption, preview, onChange}) {
     const collapsed=new Set(), paths = new Map(), parents=new Map(), byId=new Map(records.map(r=>[r.id,r])), expanded = new Set();
     const kind=r=>r.type==='network'||r.kind==='network'?'network':'list';
-    let storageAvailable = true;
+    // Folder disclosures are per-view preferences. Searching never writes them.
+    const disclosureKey=storageKey+'.disclosures';
+    try{
+      const saved=JSON.parse(localStorage.getItem(disclosureKey)||'{}');
+      for(const [key,open] of Object.entries(saved))if(typeof open==='boolean')(open?expanded:collapsed).add(key);
+    }catch{}
+    function rememberFolder(key,open){
+      (open?expanded:collapsed).add(key);(open?collapsed:expanded).delete(key);
+      try{
+        const prefs=Object.create(null);
+        for(const k of expanded)if(!k.startsWith('record:'))prefs[k]=true;
+        for(const k of collapsed)prefs[k]=false;
+        localStorage.setItem(disclosureKey,JSON.stringify(prefs));
+      }catch{}
+    }
+    let storageAvailable = true, refs=new Map();
     try {
       const raw = JSON.parse(localStorage.getItem(storageKey) || '[]');
       for (const pair of raw) {
@@ -23,6 +38,7 @@ window.CollectionFolders = (() => {
         if(!validParent(id,parent))continue;
         parents.set(id,parent);
       }
+      refs=readLinks();
     } catch {storageAvailable = false;}
     function ancestors(id){
       const found=[], seen=new Set([id]);
@@ -102,9 +118,11 @@ window.CollectionFolders = (() => {
           let loaded=false;
           const fill=()=>{if(!loaded){loaded=true;populate(body,child);}};
           const key=encode(child.path), auto=Boolean(searching || folder.value);
-          detail.open=auto || expanded.has(key) || (node===root && node.children.size===1 && !collapsed.has(key));
+          const initial=node===root && (name.toLocaleLowerCase()==='atlas'||node.children.size===1);
+          detail.open=auto || expanded.has(key) || (initial&&!collapsed.has(key));
+          let priorOpen=detail.open;
           if(detail.open)fill();
-          detail.addEventListener('toggle',()=>{if(detail.open)fill();if(!auto){if(detail.open){expanded.add(key);collapsed.delete(key);}else{expanded.delete(key);collapsed.add(key);}}});
+          detail.addEventListener('toggle',()=>{if(detail.open)fill();if(detail.open!==priorOpen&&!auto)rememberFolder(key,detail.open);priorOpen=detail.open;});
         }
         if (node.items.length) {
           const list=element('ul');
@@ -114,6 +132,92 @@ window.CollectionFolders = (() => {
       }
       populate(pane,root);
     }
+    function validLinks(host, ids){
+      return Array.isArray(ids)&&ids.length<=byId.size&&new Set(ids).size===ids.length&&ids.every(id=>
+        id!==host && byId.has(host) && byId.has(id) && kind(byId.get(host))===kind(byId.get(id)));
+    }
+    function readLinks(){
+      const parsed=JSON.parse(localStorage.getItem(storageKey+'.references')||'[]');
+      if(!Array.isArray(parsed))throw Error('Invalid saved list references');
+      return new Map(parsed.filter(pair=>Array.isArray(pair)&&pair.length===2&&validLinks(pair[0],pair[1])));
+    }
+    function references(host){
+      const plural=kind(host)==='network'?'networks':'lists', noun=kind(host), limit=5;
+      const area=element('section'),heading=element('h3','Included '+plural),cards=element('div');
+      const chooser=element('details'),open=element('summary','Add existing '+noun),search=element('input'),pick=element('select');
+      const searchLabel=element('label','Find a '+noun),pickerLabel=element('label','Available '+plural),add=element('button','Include '+noun);
+      const hint=element('p','An included '+noun+' shows its original roster here. Your own roster and its count stay the same.');
+      const msg=element('p'); msg.setAttribute('role','status');
+      area.className='included-lists';cards.className='included-cards';chooser.className='included-picker';msg.className='included-feedback';
+      hint.className='muted';search.type='search';search.autocomplete='off';search.maxLength=160;add.type='button';
+      searchLabel.append(search);pickerLabel.append(pick);chooser.append(open,searchLabel,pickerLabel,add);
+      area.append(heading,cards,chooser,msg);
+      const ids=()=>refs.get(host.id)||[];
+      const normalized=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
+      function options(){
+        const query=normalized(search.value).trim().split(/\s+/).filter(Boolean);
+        const selected=pick.value,linked=new Set(ids());
+        const options=records.filter(r=>r.id!==host.id&&!linked.has(r.id)&&kind(r)===noun&&query.every(w=>normalized(r.name+' '+(r.description||r.category||'')).includes(w))).sort((a,b)=>ordered(a.name,b.name));
+        pick.replaceChildren(new Option(options.length?'Choose a '+noun:'No matching '+plural,''));
+        for(const r of options)pick.add(new Option(r.name,r.id));
+        pick.value=options.some(r=>r.id===selected)?selected:options.length===1?options[0].id:'';
+        add.disabled=!pick.value;
+      }
+      function change(id,insert){
+        try{
+          const next=readLinks(),old=next.get(host.id)||[];
+          const result=insert?[...new Set([...old,id])]:old.filter(k=>k!==id);
+          if(!validLinks(host.id,result))throw Error('That '+noun+' is unavailable.');
+          if(result.length)next.set(host.id,result);else next.delete(host.id);
+          localStorage.setItem(storageKey+'.references',JSON.stringify([...next]));refs=next;
+        }catch{msg.textContent='Your change could not be saved in this browser.';return false;}
+        window.dispatchEvent(new Event('collection-references-changed'));updateExports();return true;
+      }
+      const openIds=new Set();
+      function draw(){
+        cards.replaceChildren();
+        if(!ids().length){cards.append(hint);return;}
+        for(const id of ids()){
+          const target=byId.get(id);if(!target)continue;
+          const card=element('article'),detail=element('details'),label=element('summary',target.name),count=element('small',caption(target));
+          const source=element('small','Included '+noun+' · '+locationKey(pathOf(target)));source.className='included-origin';
+          const original=element('a','Open original'),actions=element('div'),remove=element('button','Remove from here'),content=element('div');
+          label.append(document.createTextNode(' '),count);detail.append(label,source,content,remove);card.append(detail,actions);cards.append(card);
+          content.className='included-preview';actions.className='included-actions';remove.type='button';
+          original.href=href(target);original.setAttribute('aria-label','Open original '+target.name);
+          remove.setAttribute('aria-label','Remove '+target.name+' from here');actions.append(original);
+          let loading=false,loaded=false;
+          async function fetchPreview(){
+            if(loading||loaded)return;loading=true;content.replaceChildren(element('p','Loading original roster…'));
+            try{
+              const result=await preview(target,limit);
+              if(!area.isConnected)return;
+              const names=result.rows.slice(0,limit),list=element('ul');content.replaceChildren();
+              for(const r of names){const li=element('li',r.name);if(r.detail)li.append(element('small',r.detail));list.append(li);}
+              if(names.length)content.append(list);
+              const foot=names.length?'Showing '+names.length+' of '+result.total+' '+(result.unit||'roster entries')+'.':(result.empty||'No eligible roster entries are available.');
+              content.append(element('small',foot));loaded=true;
+            }catch{
+              content.replaceChildren(element('span','The original roster could not be loaded. '));
+              const retry=element('button','Retry preview');retry.type='button';retry.addEventListener('click',fetchPreview);content.append(retry);
+            }finally{loading=false;}
+          }
+          detail.open=openIds.has(id);
+          detail.addEventListener('toggle',()=>{if(detail.open){openIds.add(id);fetchPreview();}else openIds.delete(id);});
+          remove.addEventListener('click',()=>{
+            if(!change(id,false))return;openIds.delete(id);draw();options();open.focus();msg.textContent=target.name+' was removed from this page. Its original is unchanged.';
+          });
+        }
+      }
+      add.addEventListener('click',()=>{
+        const id=pick.value;if(!id||!change(id,true))return;
+        openIds.add(id);msg.textContent=byId.get(id).name+' is included here.';chooser.open=false;search.value='';draw();options();
+        cards.querySelectorAll('summary')[ids().indexOf(id)]?.focus();
+      });
+      search.addEventListener('input',options);pick.addEventListener('change',()=>add.disabled=!pick.value);
+      draw();options();return area;
+    }
+
     function editor(r) {
       const wrap=element('details'),summary=element('summary',kind(r)==='network'?'Organize network':'Organize list'),label=element('label','Folder path'),input=element('input'),hint=element('small'),save=element('button','Save folder'),reset=element('button','Use suggested folder'),msg=element('span');
       wrap.className='folder-editor';
@@ -159,9 +263,9 @@ window.CollectionFolders = (() => {
     function updateExports(){
       if(!exports)return;
       while(urls.length)URL.revokeObjectURL(urls.pop());
-      const rows=records.map(r=>({id:r.id,name:r.name,folder_path:pathOf(r),custom_folder_path:paths.get(r.id)||null,parent_id:parents.get(r.id)||null,custom:paths.has(r.id)}));
+      const rows=records.map(r=>({id:r.id,name:r.name,folder_path:pathOf(r),custom_folder_path:paths.get(r.id)||null,parent_id:parents.get(r.id)||null,custom:paths.has(r.id),included_ids:refs.get(r.id)||[]}));
       const csv=s=>'"'+String(s).replaceAll('"','""')+'"';
-      const content={json:JSON.stringify(rows,null,2),csv:'id,name,folder_path,parent_id,custom\r\n'+rows.map(r=>[r.id,r.name,locationKey(r.folder_path),r.parent_id||'',r.custom].map(csv).join(',')).join('\r\n')};
+      const content={json:JSON.stringify(rows,null,2),csv:'id,name,folder_path,parent_id,custom,included_ids\r\n'+rows.map(r=>[r.id,r.name,locationKey(r.folder_path),r.parent_id||'',r.custom,JSON.stringify(r.included_ids)].map(csv).join(',')).join('\r\n')};
       for (const a of exports.querySelectorAll('[download]')){const ext=a.dataset.format,url=URL.createObjectURL(new Blob([content[ext]],{type:ext==='csv'?'text/csv;charset=utf-8':'application/json'}));a.href=url;urls.push(url);}
     }
     // Restore only organization for recognized records. Rosters stay source-owned.
@@ -175,10 +279,14 @@ window.CollectionFolders = (() => {
       let pending=null;
       const validate=rows=>{
         if(!Array.isArray(rows)||!rows.length||rows.length>byId.size)throw Error('Use a JSON index downloaded from this collection view.');
-        const nextPaths=new Map(paths),nextParents=new Map(parents),seen=new Set();
+        const nextPaths=new Map(paths),nextParents=new Map(parents),nextRefs=new Map(refs),seen=new Set();
         for(const row of rows){
           if(!row||!byId.has(row.id)||seen.has(row.id))throw Error('The index contains an unknown or duplicate collection. Open the matching view and try again.');
           seen.add(row.id);
+          if(Object.hasOwn(row,'included_ids')){
+            if(!validLinks(row.id,row.included_ids))throw Error('An included collection is unknown, repeated, or invalid. No changes were applied.');
+            if(row.included_ids.length)nextRefs.set(row.id,[...row.included_ids]);else nextRefs.delete(row.id);
+          }
           if(typeof row.custom!=='boolean'||!Object.hasOwn(row,'parent_id'))throw Error('The index is missing its organization fields.');
           if(row.custom){
             const path=row.custom_folder_path??row.folder_path;
@@ -199,7 +307,7 @@ window.CollectionFolders = (() => {
           }
           for(const id of chain)checked.add(id);
         }
-        return {nextPaths,nextParents};
+        return {nextPaths,nextParents,nextRefs};
       };
       input.addEventListener('change',async()=>{
         const file=input.files[0];pending=null;apply.disabled=true;status.textContent='';
@@ -214,11 +322,12 @@ window.CollectionFolders = (() => {
       apply.addEventListener('click',()=>{
         if(!pending)return;
         try{
-          const {nextPaths,nextParents}=validate(pending),prior=localStorage.getItem(storageKey);
-          localStorage.setItem(storageKey,JSON.stringify([...nextPaths]));
-          try{localStorage.setItem(storageKey+'.parents',JSON.stringify([...nextParents]));}
-          catch(e){if(prior===null)localStorage.removeItem(storageKey);else localStorage.setItem(storageKey,prior);throw e;}
-          paths.clear();parents.clear();for(const [k,v] of nextPaths)paths.set(k,v);for(const [k,v] of nextParents)parents.set(k,v);
+          const {nextPaths,nextParents,nextRefs}=validate(pending);
+          const batch=[[storageKey,nextPaths],[storageKey+'.parents',nextParents],[storageKey+'.references',nextRefs]];
+          const prior=batch.map(([key])=>localStorage.getItem(key));let written=0;
+          try{for(const [key,map] of batch){localStorage.setItem(key,JSON.stringify([...map]));written++;}}
+          catch(e){for(let i=0;i<written;i++){if(prior[i]===null)localStorage.removeItem(batch[i][0]);else localStorage.setItem(batch[i][0],prior[i]);}throw e;}
+          paths.clear();parents.clear();for(const [k,v] of nextPaths)paths.set(k,v);for(const [k,v] of nextParents)parents.set(k,v);refs=nextRefs;
           fillSelect();onChange({folder:folder.value,view:view.value});
           // Refresh an open roster editor as well, without navigating or changing its filters.
           window.dispatchEvent(new Event('hashchange'));
@@ -235,7 +344,7 @@ window.CollectionFolders = (() => {
       if(kids.length)note.append(document.createTextNode((parent?' · ':'')+kids.length+(kind(r)==='network'?' subnetwork':' sublist')+(kids.length===1?'':'s')));
       return note;
     }
-    return {restore,render,editor,within,lineage,pathText:r=>locationKey([...pathOf(r),...ancestors(r.id).map(a=>a.name)]),updateExports};
+    return {restore,render,editor,references,includedIds:hostId=>[...(refs.get(hostId)||[])],within,lineage,pathText:r=>locationKey([...pathOf(r),...ancestors(r.id).map(a=>a.name)]),updateExports};
   }
   return {attach};
 })();
